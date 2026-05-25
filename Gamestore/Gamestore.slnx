@@ -1,4 +1,8 @@
 <Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="C:/Users/admin/Downloads/Directory.Build.props" />
+    <File Path="C:/Users/admin/Downloads/editorconfig" />
+  </Folder>
   <Project Path="GameStore.Application/GameStore.Application.csproj" />
   <Project Path="GameStore.Domain/GameStore.Domain.csproj" />
   <Project Path="GameStore.Infrastructure/GameStore.Infrastructure.csproj" />
