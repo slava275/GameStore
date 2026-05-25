@@ -15,5 +15,5 @@ public interface IUnitOfWork
 
     IPlatformRepository PlatformRepository { get; }
 
-    Task SaveAsync();
+    Task SaveChangesAsync();
 }

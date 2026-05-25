@@ -9,5 +9,5 @@ namespace GameStore.Domain.Entities;
 public class GamePlatform
 {
     public Guid GameId { get; set; }
-    public Guid Platform { get; set; }
+    public Guid PlatformId { get; set; }
 }
