@@ -83,8 +83,7 @@ public class GameService : IGameService
 
         var fileContents = Encoding.UTF8.GetBytes(jsonString);
 
-        string timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
-        string fileName = $"{game.Name}_{timestamp}.txt";
+        string fileName = $"_{game.Name}.txt";
 
         return (fileContents, fileName);
     }
