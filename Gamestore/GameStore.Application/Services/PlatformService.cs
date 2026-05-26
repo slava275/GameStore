@@ -73,9 +73,15 @@ public class PlatformService : IPlatformService
 
     public async Task UpdateAsync(PlatformUpdateRequestDto requestDto)
     {
-        Platform platform = mapper.Map<Platform>(requestDto.Platform);
+        var existingPlatform = await unitOfWork.PlatformRepository.GetByIdAsync(requestDto.Platform.Id);
+        if (existingPlatform == null)
+        {
+            throw new EntityNotFoundException($"Platform with id {requestDto.Platform.Id} not found.");
+        }
 
-        unitOfWork.PlatformRepository.Update(platform);
+        mapper.Map(requestDto.Platform, existingPlatform);
+
+        unitOfWork.PlatformRepository.Update(existingPlatform);
         await unitOfWork.SaveChangesAsync();
     }
 }
