@@ -39,14 +39,7 @@ public class GenreRepository : IGenreRepository
 
     public async Task<Genre?> GetByIdAsync(Guid id)
     {
-        Genre? genre = await context.Genres.FirstOrDefaultAsync(g => g.Id == id);
-
-        if (genre == null)
-        {
-            throw new EntityNotFoundException($"Genre with id {id} not found.");
-        }
-
-        return genre;
+        return await context.Genres.FirstOrDefaultAsync(g => g.Id == id);
     }
 
     public async Task<IEnumerable<Genre>> GetByParentGenreIdAsync(Guid parentGenreId)
