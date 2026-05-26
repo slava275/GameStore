@@ -25,6 +25,28 @@ public class GameRepository : IGameRepository
         await context.Games.AddAsync(entity);
     }
 
+    public async Task AddGenreToGameAsync(Guid gameId, Guid genreId)
+    {
+        GameGenre gameGenre = new GameGenre
+        {
+            GameId = gameId,
+            GenreId = genreId
+        };
+
+        await context.GameGenres.AddAsync(gameGenre);
+    }
+
+    public async Task AddPlatformToGameAsync(Guid gameId, Guid platformId)
+    {
+        GamePlatform gamePlatform = new GamePlatform
+        {
+            GameId = gameId,
+            PlatformId = platformId
+        };
+
+        await context.GamePlatforms.AddAsync(gamePlatform);
+    }
+
     public void Delete(Game entity)
     {
         context.Games.Remove(entity);
@@ -92,6 +114,26 @@ public class GameRepository : IGameRepository
                  game => game.Id,
                  (gp, game) => game)
             .ToListAsync();
+    }
+
+    public async Task RemoveGenreFromGameAsync(Guid gameId, Guid genreId)
+    {
+        var gameGenre = await context.GameGenres
+            .FirstOrDefaultAsync(gg => gg.GameId == gameId && gg.GenreId == genreId);
+        if (gameGenre != null)
+        {
+            context.GameGenres.Remove(gameGenre);
+        }
+    }
+
+    public async Task RemovePlatformFromGameAsync(Guid gameId, Guid platformId)
+    {
+        var gamePlatform = await context.GamePlatforms
+            .FirstOrDefaultAsync(gp => gp.GameId == gameId && gp.PlatformId == platformId);
+        if (gamePlatform != null)
+        {
+            context.GamePlatforms.Remove(gamePlatform);
+        }
     }
 
     public void Update(Game entity)

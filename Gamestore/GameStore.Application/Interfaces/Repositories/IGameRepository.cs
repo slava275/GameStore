@@ -10,8 +10,14 @@ namespace GameStore.Application.Interfaces.Repositories;
 public interface IGameRepository : IBaseRepository<Game>
 {
     Task<Game> GetByKeyAsync(string key);
-
     Task<IEnumerable<Game>> GetByGenreIdAsync(Guid genreId);
-
     Task<IEnumerable<Game>> GetByPlatformIdAsync(Guid platformId);
+
+    // Для жанрів
+    Task AddGenreToGameAsync(Guid gameId, Guid genreId);
+    Task RemoveGenreFromGameAsync(Guid gameId, Guid genreId);
+
+    // Для платформ
+    Task AddPlatformToGameAsync(Guid gameId, Guid platformId);
+    Task RemovePlatformFromGameAsync(Guid gameId, Guid platformId);
 }
