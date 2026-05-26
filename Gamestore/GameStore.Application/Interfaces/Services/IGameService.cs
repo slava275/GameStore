@@ -18,7 +18,7 @@ public interface IGameService
     Task CreateAsync(GameCreateRequestDto requestDto);
     Task UpdateAsync(GameUpdateRequestDto requestDto);
 
-    Task DeleteByIdAsync(string key);
+    Task DeleteByKeyAsync(string key);
 
     Task<(byte[] FileContents, string FileName)> DownloadGameFileAsync(string key);
 }

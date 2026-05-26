@@ -74,10 +74,6 @@ public class GameRepository : IGameRepository
     public async Task<Game?> GetByIdAsync(Guid id)
     {
         Game? game = await context.Games.FirstOrDefaultAsync(g => g.Id == id);
-        if (game == null)
-        {
-            throw new EntityNotFoundException($"Game with id {id} not found.");
-        }
 
         return game;
     }
@@ -85,10 +81,6 @@ public class GameRepository : IGameRepository
     public async Task<Game?> GetByKeyAsync(string key)
     {
         Game? game = await context.Games.FirstOrDefaultAsync(g => g.Key == key);
-        if (game == null)
-        {
-            throw new EntityNotFoundException($"Game with key {key} not found.");
-        }
 
         return game;
     }
@@ -102,6 +94,15 @@ public class GameRepository : IGameRepository
                  gp => gp.GameId,
                  game => game.Id,
                  (gp, game) => game)
+            .ToListAsync();
+    }
+
+    public async Task<IEnumerable<string>> GetKeysByPrefixAsync(string prefix)
+    {
+        return await context.Games
+            .AsNoTracking()
+            .Where(g => g.Key.StartsWith(prefix))
+            .Select(g => g.Key)
             .ToListAsync();
     }
 
