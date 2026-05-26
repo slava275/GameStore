@@ -39,7 +39,7 @@ public class GenreRepository : IGenreRepository
             throw new EntityNotFoundException($"Genre with id {id} not found.");
         }
 
-        context.Genres.Remove(genre);
+        Delete(genre);
     }
 
     public async Task<IEnumerable<Genre>> GetAllAsync()
@@ -66,6 +66,22 @@ public class GenreRepository : IGenreRepository
         return await context.Genres
             .AsNoTracking()
             .Where(g => g.ParentGenreId == parentGenreId)
+            .ToListAsync();
+    }
+
+    public async Task<IEnumerable<Genre>> GetByGameKeyAsync(string gameKey)
+    {
+        return await context.Games
+            .AsNoTracking()
+            .Where(g => g.Key == gameKey)
+            .Join(context.GameGenres,
+                  g => g.Id,
+                  gg => gg.GameId,
+                  (g, gg) => gg)
+            .Join(context.Genres,
+                  gg => gg.GenreId,
+                  genre => genre.Id,
+                  (gg, genre) => genre)
             .ToListAsync();
     }
 
