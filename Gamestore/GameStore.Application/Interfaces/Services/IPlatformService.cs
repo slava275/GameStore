@@ -11,7 +11,7 @@ public interface IPlatformService
 {
     Task<PlatformResponseDto> GetByIdAsync(Guid id);
     Task<IEnumerable<PlatformResponseDto>> GetAllAsync();
-    Task<IEnumerable<PlatformResponseDto>> GetByGameKeyAsync(string gameKey);4
+    Task<IEnumerable<PlatformResponseDto>> GetByGameKeyAsync(string gameKey);
 
     Task CreateAsync(PlatformCreateRequestDto requestDto);
     Task UpdateAsync(PlatformUpdateRequestDto requestDto);

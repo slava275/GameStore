@@ -52,24 +52,6 @@ public class GameRepository : IGameRepository
         context.Games.Remove(entity);
     }
 
-    public async Task DeleteByIdAsync(Guid id)
-    {
-        var entity = await context.Games.FindAsync(id);
-        if (entity == null)
-        {
-            throw new EntityNotFoundException($"Game with id {id} not found.");
-        }
-        
-        Delete(entity);
-    }
-
-    public async Task DeleteByKeyAsync(string key)
-    {
-        var entity = await GetByKeyAsync(key);
-
-        Delete(entity);
-    }
-
     public async Task<IEnumerable<Game>> GetAllAsync()
     {
         return await context.Games

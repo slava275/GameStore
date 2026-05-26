@@ -30,18 +30,6 @@ public class PlatformRepository : IPlatformRepository
         context.Platforms.Remove(entity);
     }
 
-    public async Task DeleteByIdAsync(Guid id)
-    {
-        Platform? platform = await context.Platforms.FirstOrDefaultAsync(p => p.Id == id);
-
-        if (platform == null)
-        {
-            throw new EntityNotFoundException($"Platform with id {id} not found.");
-        }
-
-        Delete(platform);
-    }
-
     public async Task<IEnumerable<Platform>> GetAllAsync()
     {
         return await context.Platforms
@@ -52,11 +40,6 @@ public class PlatformRepository : IPlatformRepository
     public async Task<Platform?> GetByIdAsync(Guid id)
     {
         Platform? platform = await context.Platforms.FirstOrDefaultAsync(p => p.Id == id);
-
-        if (platform == null)
-        {
-            throw new EntityNotFoundException($"Platform with id {id} not found.");
-        }
 
         return platform;
     }

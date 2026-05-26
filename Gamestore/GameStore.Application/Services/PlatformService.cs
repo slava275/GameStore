@@ -3,6 +3,7 @@ using GameStore.Application.DTOs.Platforms;
 using GameStore.Application.Interfaces.Services;
 using GameStore.Application.Interfaces.UnitOfWork;
 using GameStore.Domain.Entities;
+using GameStore.Domain.Exceptions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -32,7 +33,14 @@ public class PlatformService : IPlatformService
 
     public async Task DeleteByIdAsync(Guid id)
     {
-        await unitOfWork.PlatformRepository.DeleteByIdAsync(id);
+        var platform = await unitOfWork.PlatformRepository.GetByIdAsync(id);
+
+        if (platform == null)
+        {
+            throw new EntityNotFoundException($"Platform with id {id} not found.");
+        }
+
+        unitOfWork.PlatformRepository.Delete(platform);
         await unitOfWork.SaveChangesAsync();
     }
 
@@ -54,6 +62,11 @@ public class PlatformService : IPlatformService
     public async Task<PlatformResponseDto> GetByIdAsync(Guid id)
     {
         var platform = await unitOfWork.PlatformRepository.GetByIdAsync(id);
+
+        if (platform == null)
+        {
+            throw new EntityNotFoundException($"Platform with id {id} not found.");
+        }
 
         return mapper.Map<PlatformResponseDto>(platform);
     }

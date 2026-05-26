@@ -30,18 +30,6 @@ public class GenreRepository : IGenreRepository
         context.Genres.Remove(entity);
     }
 
-    public async Task DeleteByIdAsync(Guid id)
-    {
-        Genre? genre = await context.Genres.FirstOrDefaultAsync(g => g.Id == id);
-
-        if (genre == null)
-        {
-            throw new EntityNotFoundException($"Genre with id {id} not found.");
-        }
-
-        Delete(genre);
-    }
-
     public async Task<IEnumerable<Genre>> GetAllAsync()
     {
         return await context.Genres
