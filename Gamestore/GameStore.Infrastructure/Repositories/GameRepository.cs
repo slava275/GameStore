@@ -63,6 +63,13 @@ public class GameRepository : IGameRepository
         Delete(entity);
     }
 
+    public async Task DeleteByKeyAsync(string key)
+    {
+        var entity = await GetByKeyAsync(key);
+
+        Delete(entity);
+    }
+
     public async Task<IEnumerable<Game>> GetAllAsync()
     {
         return await context.Games
