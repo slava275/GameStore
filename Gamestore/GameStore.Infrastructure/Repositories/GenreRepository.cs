@@ -49,7 +49,7 @@ public class GenreRepository : IGenreRepository
             .ToListAsync();
     }
 
-    public async Task<Genre> GetByIdAsync(Guid id)
+    public async Task<Genre?> GetByIdAsync(Guid id)
     {
         Genre? genre = await context.Genres.FirstOrDefaultAsync(g => g.Id == id);
 

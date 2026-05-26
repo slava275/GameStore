@@ -49,7 +49,7 @@ public class PlatformRepository : IPlatformRepository
             .ToListAsync();
     }
 
-    public async Task<Platform> GetByIdAsync(Guid id)
+    public async Task<Platform?> GetByIdAsync(Guid id)
     {
         Platform? platform = await context.Platforms.FirstOrDefaultAsync(p => p.Id == id);
 

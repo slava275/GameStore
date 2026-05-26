@@ -89,7 +89,7 @@ public class GameRepository : IGameRepository
             .ToListAsync();
     }
 
-    public async Task<Game> GetByIdAsync(Guid id)
+    public async Task<Game?> GetByIdAsync(Guid id)
     {
         Game? game = await context.Games.FirstOrDefaultAsync(g => g.Id == id);
         if (game == null)
@@ -100,7 +100,7 @@ public class GameRepository : IGameRepository
         return game;
     }
 
-    public async Task<Game> GetByKeyAsync(string key)
+    public async Task<Game?> GetByKeyAsync(string key)
     {
         Game? game = await context.Games.FirstOrDefaultAsync(g => g.Key == key);
         if (game == null)

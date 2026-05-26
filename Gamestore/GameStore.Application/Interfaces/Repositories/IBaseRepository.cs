@@ -10,7 +10,7 @@ public interface IBaseRepository<TEntity>
 {
     Task<IEnumerable<TEntity>> GetAllAsync();
 
-    Task<TEntity> GetByIdAsync(Guid id);
+    Task<TEntity?> GetByIdAsync(Guid id);
 
     Task AddAsync(TEntity entity);
 
