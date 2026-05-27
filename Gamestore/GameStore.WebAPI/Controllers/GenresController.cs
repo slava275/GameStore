@@ -51,5 +51,26 @@ namespace GameStore.WebAPI.Controllers
             var genres = await genreService.GetByParentIdAsync(id);
             return Ok(genres);
         }
+
+        [HttpPut]
+        public async Task<IActionResult> Update(GenreUpdateRequestDto requestDto,
+            [FromServices] IValidator<GenreUpdateRequestDto> validator)
+        {
+            var validationResult = await validator.ValidateAsync(requestDto);
+            if (!validationResult.IsValid)
+            {
+                return BadRequest(validationResult.ToDictionary());
+            }
+
+            await genreService.UpdateAsync(requestDto);
+            return NoContent();
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> Delete(Guid id)
+        {
+            await genreService.DeleteByIdAsync(id);
+            return NoContent();
+        }
     }
 }
