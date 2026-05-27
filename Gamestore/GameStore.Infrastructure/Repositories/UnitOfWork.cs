@@ -1,14 +1,13 @@
 ﻿using GameStore.Application.Interfaces.Repositories;
 using GameStore.Application.Interfaces.UnitOfWork;
 using GameStore.Infrastructure.Context;
-using GameStore.Infrastructure.Repositories;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace GameStore.Infrastructure.UnitOfWork;
+namespace GameStore.Infrastructure.Repositories;
 
 public class UnitOfWork : IUnitOfWork
 {
