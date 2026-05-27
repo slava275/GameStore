@@ -30,5 +30,26 @@ namespace GameStore.WebAPI.Controllers
             await genreService.CreateAsync(requestDto);
             return StatusCode(StatusCodes.Status201Created);
         }
+
+        [HttpGet("{id}")]
+        public async Task<ActionResult<GenreResponseDto>> GetById(Guid id)
+        {
+            var genre = await genreService.GetByIdAsync(id);
+            return Ok(genre);
+        }
+
+        [HttpGet]
+        public async Task<ActionResult<IEnumerable<GenreResponseDto>>> GetAll()
+        {
+            var genres = await genreService.GetAllAsync();
+            return Ok(genres);
+        }
+
+        [HttpGet("{id}/genres")]
+        public async Task<ActionResult<IEnumerable<GenreResponseDto>>> GetByParentId(Guid id)
+        {
+            var genres = await genreService.GetByParentIdAsync(id);
+            return Ok(genres);
+        }
     }
 }
