@@ -53,6 +53,13 @@ public class GamesController : ControllerBase
         return Ok(game);
     }
 
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<GameResponseDto>>> GetAll()
+    {
+        var games = await gameRepository.GetAllAsync();
+        return Ok(games);
+    }
+
     [HttpPut]
     public async Task<IActionResult> Update(GameUpdateRequestDto requestDto,
         [FromServices] IValidator<GameUpdateRequestDto> validator)
