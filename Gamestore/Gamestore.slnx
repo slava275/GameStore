@@ -6,4 +6,5 @@
   <Project Path="GameStore.Application/GameStore.Application.csproj" />
   <Project Path="GameStore.Domain/GameStore.Domain.csproj" />
   <Project Path="GameStore.Infrastructure/GameStore.Infrastructure.csproj" />
+  <Project Path="GameStore.WebAPI/GameStore.WebAPI.csproj" Id="62001226-a8b8-4eaa-9aae-fce916235321" />
 </Solution>
