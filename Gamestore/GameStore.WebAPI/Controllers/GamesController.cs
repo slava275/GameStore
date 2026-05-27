@@ -60,4 +60,11 @@ public class GamesController : ControllerBase
         await gameRepository.UpdateAsync(requestDto);
         return NoContent();
     }
+
+    [HttpDelete("{key}")]
+    public async Task<IActionResult> Delete(string key)
+    {
+        await gameRepository.DeleteByKeyAsync(key);
+        return NoContent();
+    }
 }
