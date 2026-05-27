@@ -1,4 +1,5 @@
 ﻿using FluentValidation;
+using GameStore.Application.DTOs.Games;
 using GameStore.Application.DTOs.Platforms;
 using GameStore.Application.Interfaces.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -43,6 +44,14 @@ public class PlatformsController : ControllerBase
     {
         var platforms = await platformService.GetAllAsync();
         return Ok(platforms);
+    }
+
+    [HttpGet("{id}/games")]
+    public async Task<ActionResult<IEnumerable<GameResponseDto>>> GetGamesByPlatformId(Guid id,
+        [FromServices] IGameService gameService)
+    {
+        var games = await gameService.GetGamesByPlatformIdAsync(id);
+        return Ok(games);
     }
 
     [HttpPut]

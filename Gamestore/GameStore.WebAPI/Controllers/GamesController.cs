@@ -31,4 +31,18 @@ public class GamesController : ControllerBase
         await gameRepository.CreateAsync(requestDto);
         return StatusCode(StatusCodes.Status201Created);
     }
+
+    [HttpGet("{key}")]
+    public async Task<ActionResult<GameResponseDto>> GetByKey(string key)
+    {
+        var game = await gameRepository.GetByKeyAsync(key);
+        return Ok(game);
+    }
+
+    [HttpGet("{id:guid}")]
+    public async Task<ActionResult<GameResponseDto>> GetById(Guid id)
+    {
+        var game = await gameRepository.GetByIdAsync(id);
+        return Ok(game);
+    }
 }

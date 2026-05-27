@@ -1,4 +1,5 @@
 ﻿using FluentValidation;
+using GameStore.Application.DTOs.Games;
 using GameStore.Application.DTOs.Genres;
 using GameStore.Application.Interfaces.Services;
 using Microsoft.AspNetCore.Http;
@@ -50,6 +51,14 @@ public class GenresController : ControllerBase
     {
         var genres = await genreService.GetByParentIdAsync(id);
         return Ok(genres);
+    }
+
+    [HttpGet("{id}/games")]
+    public async Task<ActionResult<IEnumerable<GameResponseDto>>> GetGamesByGenreId(Guid id,
+        [FromServices] IGameService gameService)
+    {
+        var games = await gameService.GetGamesByGenreIdAsync(id);
+        return Ok(games);
     }
 
     [HttpPut]
