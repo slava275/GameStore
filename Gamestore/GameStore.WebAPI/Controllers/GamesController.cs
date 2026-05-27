@@ -39,6 +39,13 @@ public class GamesController : ControllerBase
         return Ok(game);
     }
 
+    [HttpGet("{key}/file")]
+    public async Task<IActionResult> DownloadFile(string key)
+    {
+        var (fileContents, fileName) = await gameRepository.DownloadGameFileAsync(key);
+        return File(fileContents, "application/octet-stream", fileName);
+    }
+
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<GameResponseDto>> GetById(Guid id)
     {
