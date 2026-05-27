@@ -30,4 +30,18 @@ public class PlatformsController : ControllerBase
         await platformService.CreateAsync(requestDto);
         return StatusCode(StatusCodes.Status201Created);
     }
+
+    [HttpGet("{id}")]
+    public async Task<ActionResult<PlatformResponseDto>> GetById(Guid id)
+    {
+        var platform = await platformService.GetByIdAsync(id);
+        return Ok(platform);
+    }
+
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<PlatformResponseDto>>> GetAll()
+    {
+        var platforms = await platformService.GetAllAsync();
+        return Ok(platforms);
+    }
 }
