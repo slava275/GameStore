@@ -44,4 +44,25 @@ public class PlatformsController : ControllerBase
         var platforms = await platformService.GetAllAsync();
         return Ok(platforms);
     }
+
+    [HttpPut]
+    public async Task<IActionResult> Update(PlatformUpdateRequestDto requestDto,
+        [FromServices] IValidator<PlatformUpdateRequestDto> validator)
+    {
+        var validationResult = await validator.ValidateAsync(requestDto);
+        if (!validationResult.IsValid)
+        {
+            return BadRequest(validationResult.ToDictionary());
+        }
+
+        await platformService.UpdateAsync(requestDto);
+        return NoContent();
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> Delete(Guid id)
+    {
+        await platformService.DeleteByIdAsync(id);
+        return NoContent();
+    }
 }
