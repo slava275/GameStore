@@ -1,5 +1,7 @@
 ﻿using FluentValidation;
 using GameStore.Application.DTOs.Games;
+using GameStore.Application.DTOs.Genres;
+using GameStore.Application.DTOs.Platforms;
 using GameStore.Application.Interfaces.Services;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -58,6 +60,22 @@ public class GamesController : ControllerBase
     {
         var games = await gameRepository.GetAllAsync();
         return Ok(games);
+    }
+
+    [HttpGet("{key}/genres")]
+    public async Task<ActionResult<IEnumerable<GenreResponseDto>>> GetGenresByGameKey(string key,
+        [FromServices] IGenreService genreService)
+    {
+        var genres = await genreService.GetByGameKeyAsync(key);
+        return Ok(genres);
+    }
+
+    [HttpGet("{key}/platforms")]
+    public async Task<ActionResult<IEnumerable<PlatformResponseDto>>> GetPlatformsByGameKey(string key,
+        [FromServices] IPlatformService platformService)
+    {
+        var platforms = await platformService.GetByGameKeyAsync(key);
+        return Ok(platforms);
     }
 
     [HttpPut]
