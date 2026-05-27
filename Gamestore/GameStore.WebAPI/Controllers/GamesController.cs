@@ -45,4 +45,19 @@ public class GamesController : ControllerBase
         var game = await gameRepository.GetByIdAsync(id);
         return Ok(game);
     }
+
+    [HttpPut]
+    public async Task<IActionResult> Update(GameUpdateRequestDto requestDto,
+        [FromServices] IValidator<GameUpdateRequestDto> validator)
+    {
+        var validationResult = await validator.ValidateAsync(requestDto);
+
+        if (!validationResult.IsValid)
+        {
+            return BadRequest(validationResult.ToDictionary());
+        }
+
+        await gameRepository.UpdateAsync(requestDto);
+        return NoContent();
+    }
 }
