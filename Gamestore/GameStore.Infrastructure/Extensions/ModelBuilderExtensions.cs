@@ -19,7 +19,7 @@ public static class ModelBuilderExtensions
 
             entity.Property(g => g.Name).IsRequired().HasMaxLength(100);
             entity.Property(g => g.Key).IsRequired().HasMaxLength(50);
-            entity.Property(g => g.Description).IsRequired(false);
+            entity.Property(g => g.Description).IsRequired(false).HasMaxLength(1000);
         });
 
         modelBuilder.Entity<Genre>(entity =>
