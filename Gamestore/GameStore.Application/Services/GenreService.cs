@@ -46,6 +46,19 @@ public class GenreService : IGenreService
             throw new EntityNotFoundException($"Genre with id {id} not found.");
         }
 
+        var gamesWithGenre = await unitOfWork.GameRepository.GetByGenreIdAsync(id);
+        if (gamesWithGenre != null)
+        {
+            throw new EntityInUseException($"Cannot delete genre with id {id} because it is associated with existing games.");
+        }
+
+        var childGenres = await unitOfWork.GenreRepository.GetByParentGenreIdAsync(id);
+        if (childGenres != null)
+        {
+            throw new EntityInUseException($"Cannot delete genre with id {id} because it has child genres.");
+
+        }
+
         unitOfWork.GenreRepository.Delete(genre);
         await unitOfWork.SaveChangesAsync();
     }

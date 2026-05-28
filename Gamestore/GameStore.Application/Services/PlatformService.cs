@@ -46,6 +46,12 @@ public class PlatformService : IPlatformService
             throw new EntityNotFoundException($"Platform with id {id} not found.");
         }
 
+        var gamesUsingPlatform = await unitOfWork.GameRepository.GetByPlatformIdAsync(id);
+        if (gamesUsingPlatform != null)
+        {
+            throw new EntityInUseException($"Cannot delete platform with id {id} because it is associated with existing games.");
+        }
+
         unitOfWork.PlatformRepository.Delete(platform);
         await unitOfWork.SaveChangesAsync();
     }
