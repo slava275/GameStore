@@ -70,4 +70,9 @@ public class GenreRepository : IGenreRepository
     {
         context.Genres.Update(entity);
     }
+
+    public async Task<Genre?> GetByNameAsync(string name)
+    {
+        return await context.Genres.FirstOrDefaultAsync(g => g.Name == name);
+    }
 }

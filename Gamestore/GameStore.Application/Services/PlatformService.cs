@@ -25,6 +25,12 @@ public class PlatformService : IPlatformService
 
     public async Task CreateAsync(PlatformCreateRequestDto requestDto)
     {
+        var existingPlatform = await unitOfWork.PlatformRepository.GetByTypeAsync(requestDto.Platform.Type);
+        if (existingPlatform != null)
+        {
+            throw new RecordAlreadyExistsException("Platform with the same type already exists.");
+        }
+
         Platform platform = mapper.Map<Platform>(requestDto.Platform);
 
         await unitOfWork.PlatformRepository.AddAsync(platform);
@@ -77,6 +83,12 @@ public class PlatformService : IPlatformService
         if (existingPlatform == null)
         {
             throw new EntityNotFoundException($"Platform with id {requestDto.Platform.Id} not found.");
+        }
+
+        var existingRecord = await unitOfWork.PlatformRepository.GetByTypeAsync(requestDto.Platform.Type);
+        if (existingRecord != null && existingRecord.Id != requestDto.Platform.Id)
+        {
+            throw new RecordAlreadyExistsException("Platform with the same type already exists.");
         }
 
         mapper.Map(requestDto.Platform, existingPlatform);

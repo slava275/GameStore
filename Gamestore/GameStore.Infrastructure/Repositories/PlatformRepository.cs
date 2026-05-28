@@ -64,4 +64,9 @@ public class PlatformRepository : IPlatformRepository
     {
         context.Platforms.Update(entity);
     }
+
+    public async Task<Platform?> GetByTypeAsync(string type)
+    {
+        return await context.Platforms.FirstOrDefaultAsync(p => p.Type == type);
+    }
 }

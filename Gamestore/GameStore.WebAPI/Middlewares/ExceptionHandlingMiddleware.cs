@@ -33,6 +33,7 @@ public class ExceptionHandlingMiddleware
         var statusCode = ex switch
         {
             EntityNotFoundException => StatusCodes.Status404NotFound,
+            RecordAlreadyExistsException => StatusCodes.Status409Conflict,
             _ => StatusCodes.Status500InternalServerError
         };
 
@@ -44,6 +45,7 @@ public class ExceptionHandlingMiddleware
             Title = ex switch
             {
                 EntityNotFoundException => "Entity not found",
+                RecordAlreadyExistsException => "Record already exists",
                 _ => "An unexpected error occurred"
             },
             Detail = ex.Message,
@@ -51,6 +53,7 @@ public class ExceptionHandlingMiddleware
             Type = ex switch
             {
                 EntityNotFoundException => "https://tools.ietf.org/html/rfc7231#section-6.5.4", // Специфікація для 404
+                RecordAlreadyExistsException => "https://tools.ietf.org/html/rfc7231#section-6.5.8", // Специфікація для 409
                 _ => "https://tools.ietf.org/html/rfc7231#section-6.6.1" // Специфікація для 500
             }
         };

@@ -25,6 +25,12 @@ public class GenreService : IGenreService
 
     public async Task CreateAsync(GenreCreateRequestDto requestDto)
     {
+        var existingGenre = await unitOfWork.GenreRepository.GetByNameAsync(requestDto.Genre.Name);
+        if (existingGenre != null)
+        {
+            throw new RecordAlreadyExistsException("Genre with the same name already exists.");
+        }
+
         Genre genre = mapper.Map<Genre>(requestDto.Genre);
 
         await unitOfWork.GenreRepository.AddAsync(genre);
@@ -85,6 +91,12 @@ public class GenreService : IGenreService
         if (existingGenre == null)
         {
             throw new EntityNotFoundException($"Genre with id {requestDto.Genre.Id} not found.");
+        }
+
+        var existingRecord = await unitOfWork.GenreRepository.GetByNameAsync(requestDto.Genre.Name);
+        if (existingRecord != null && existingRecord.Id != requestDto.Genre.Id)
+        {
+            throw new RecordAlreadyExistsException("Genre with the same name already exists.");
         }
 
         mapper.Map(requestDto.Genre, existingGenre);
