@@ -62,7 +62,7 @@ public static class ModelBuilderExtensions
             entity.HasOne<Genre>()
                   .WithMany()
                   .HasForeignKey(gg => gg.GenreId)
-                  .OnDelete(DeleteBehavior.Cascade);
+                  .OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<GamePlatform>(entity =>
@@ -77,7 +77,7 @@ public static class ModelBuilderExtensions
             entity.HasOne<Platform>()
                   .WithMany()
                   .HasForeignKey(gp => gp.PlatformId)
-                  .OnDelete(DeleteBehavior.Cascade);
+                  .OnDelete(DeleteBehavior.Restrict);
         });
     }
 
