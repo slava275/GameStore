@@ -3,9 +3,11 @@ using GameStore.Application.DTOs.Games;
 using GameStore.Application.DTOs.Platforms;
 using GameStore.Application.Interfaces.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.OutputCaching;
 
 namespace GameStore.WebAPI.Controllers;
 
+[OutputCache]
 [Route("[controller]")]
 [ApiController]
 public class PlatformsController : ControllerBase

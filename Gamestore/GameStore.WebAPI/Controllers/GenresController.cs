@@ -4,9 +4,11 @@ using GameStore.Application.DTOs.Genres;
 using GameStore.Application.Interfaces.Services;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.OutputCaching;
 
 namespace GameStore.WebAPI.Controllers;
 
+[OutputCache]
 [Route("[controller]")]
 [ApiController]
 public class GenresController : ControllerBase

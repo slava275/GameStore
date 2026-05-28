@@ -26,6 +26,14 @@ namespace GameStore.WebAPI
             builder.Services.AddApplication();
             builder.Services.AddInfrastructure(builder.Configuration);
 
+            builder.Services.AddOutputCache(options =>
+            {
+                options.AddBasePolicy(builder =>
+                {
+                    builder.Expire(TimeSpan.FromMinutes(1));
+                });
+            });
+
             var app = builder.Build();
 
             app.UseMiddleware<ExceptionHandlingMiddleware>();
@@ -41,7 +49,7 @@ namespace GameStore.WebAPI
 
             app.UseAuthorization();
 
-
+            app.UseOutputCache();
             app.MapControllers();
 
             app.Run();
