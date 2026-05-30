@@ -50,7 +50,7 @@ public class GamesController : ControllerBase
         return File(fileContents, "application/octet-stream", fileName);
     }
 
-    [HttpGet("{id:guid}")]
+    [HttpGet("find/{id}")]
     public async Task<ActionResult<GameResponseDto>> GetById(Guid id)
     {
         var game = await gameRepository.GetByIdAsync(id);
