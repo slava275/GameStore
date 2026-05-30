@@ -4,7 +4,7 @@ using GameStore.WebAPI.Middlewares;
 
 namespace GameStore.WebAPI
 {
-    public class Program
+    public static class Program
     {
         public static void Main(string[] args)
         {

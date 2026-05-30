@@ -13,9 +13,9 @@ public class UnitOfWork : IUnitOfWork
 {
     private readonly GameStoreDbContext context;
 
-    private IGameRepository gameRepository;
-    private IGenreRepository genreRepository;
-    private IPlatformRepository platformRepository;
+    private IGameRepository? gameRepository;
+    private IGenreRepository? genreRepository;
+    private IPlatformRepository? platformRepository;
 
     public UnitOfWork(GameStoreDbContext context)
     {
