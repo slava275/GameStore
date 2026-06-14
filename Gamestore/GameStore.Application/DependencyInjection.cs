@@ -1,5 +1,4 @@
-﻿using FluentValidation;
-using GameStore.Application.Interfaces.Services;
+﻿using GameStore.Application.Interfaces.Services;
 using GameStore.Application.Services;
 using Microsoft.Extensions.DependencyInjection;
 using System;
