@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace GameStore.Application.DTOs.Genres;
+namespace GameStore.WebAPI.DTOs.Genres;
 
 public record GenreCreateRequestDto(GenreCreateFieldsDto Genre);
 

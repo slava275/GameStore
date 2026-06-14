@@ -1,22 +1,22 @@
 ﻿using FluentValidation;
-using GameStore.Application.DTOs.Games;
+using GameStore.WebAPI.DTOs.Games;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace GameStore.Application.Validators.Games;
+namespace GameStore.WebAPI.Validators.Games;
 
-public class GameUpdateRequestValidator : AbstractValidator<GameUpdateRequestDto>
+public class GameCreateRequestValidator : AbstractValidator<GameCreateRequestDto>
 {
-    public GameUpdateRequestValidator()
+    public GameCreateRequestValidator()
     {
         RuleFor(g => g.Game)
             .NotNull().WithMessage("Game details are required.");
 
         RuleFor(g => g.Game)
-            .SetValidator(new GameUpdateFieldsValidator())
+            .SetValidator(new GameCreateFieldsValidator())
             .When(g => g.Game != null);
 
         RuleFor(g => g.Genres)
@@ -27,24 +27,20 @@ public class GameUpdateRequestValidator : AbstractValidator<GameUpdateRequestDto
     }
 }
 
-public class GameUpdateFieldsValidator : AbstractValidator<GameUpdateFieldsDto>
+public class GameCreateFieldsValidator : AbstractValidator<GameCreateFieldsDto>
 {
-    public GameUpdateFieldsValidator()
+    public GameCreateFieldsValidator()
     {
-        RuleFor(g => g.Id)
-            .NotEmpty().WithMessage("Game ID is required.");
-
         RuleFor(g => g.Name)
             .NotEmpty().WithMessage("Game name is required.")
-            .MaximumLength(100).WithMessage("Game name cannot exceed 100 characters.");
+            .MaximumLength(100).WithMessage("Game name must not exceed 100 characters.");
 
         RuleFor(g => g.Key)
-            .NotEmpty().WithMessage("Game key is required.")
-            .MaximumLength(50).WithMessage("Game key cannot exceed 50 characters.")
+            .MaximumLength(50).WithMessage("Game key must not exceed 50 characters.")
             .Matches("^[a-z0-9-]+$").When(x => !string.IsNullOrWhiteSpace(x.Key))
                 .WithMessage("Key can only contain lowercase letters, numbers, and hyphens.");
 
         RuleFor(g => g.Description)
-            .MaximumLength(1000).WithMessage("Game description cannot exceed 1000 characters.");
+            .MaximumLength(1000).WithMessage("Description must not exceed 1000 characters.");
     }
 }

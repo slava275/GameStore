@@ -1,5 +1,4 @@
-﻿using GameStore.Application.DTOs.Games;
-using GameStore.Application.DTOs.Genres;
+﻿using GameStore.Domain.Entities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,13 +9,13 @@ namespace GameStore.Application.Interfaces.Services;
 
 public interface IGenreService
 {
-    Task<GenreResponseDto> GetByIdAsync(Guid id);
-    Task<IEnumerable<GenreResponseDto>> GetAllAsync();
-    Task<IEnumerable<GenreResponseDto>> GetByGameKeyAsync(string gameKey);
-    Task<IEnumerable<GenreResponseDto>> GetByParentIdAsync(Guid parentId);
+    Task<Genre> GetByIdAsync(Guid id);
+    Task<IEnumerable<Genre>> GetAllAsync();
+    Task<IEnumerable<Genre>> GetByGameKeyAsync(string gameKey);
+    Task<IEnumerable<Genre>> GetByParentIdAsync(Guid parentId);
 
-    Task CreateAsync(GenreCreateRequestDto requestDto);
-    Task UpdateAsync(GenreUpdateRequestDto requestDto);
+    Task CreateAsync(Genre genre);
+    Task UpdateAsync(Genre genre);
 
     Task DeleteByIdAsync(Guid id);
 }

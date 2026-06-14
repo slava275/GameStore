@@ -1,7 +1,9 @@
-﻿using FluentValidation;
-using GameStore.Application.DTOs.Games;
-using GameStore.Application.DTOs.Platforms;
+﻿using AutoMapper;
+using FluentValidation;
 using GameStore.Application.Interfaces.Services;
+using GameStore.Domain.Entities;
+using GameStore.WebAPI.DTOs.Games;
+using GameStore.WebAPI.DTOs.Platforms;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
 
@@ -13,10 +15,12 @@ namespace GameStore.WebAPI.Controllers;
 public class PlatformsController : ControllerBase
 {
     private readonly IPlatformService platformService;
+    private readonly IMapper mapper;
 
-    public PlatformsController(IPlatformService platformService)
+    public PlatformsController(IPlatformService platformService, IMapper mapper)
     {
         this.platformService = platformService;
+        this.mapper = mapper;
     }
 
     [HttpPost]
@@ -30,30 +34,39 @@ public class PlatformsController : ControllerBase
             return BadRequest(validationResult.ToDictionary());
         }
 
-        await platformService.CreateAsync(requestDto);
+        var platform = mapper.Map<Platform>(requestDto.Platform);
+
+        await platformService.CreateAsync(platform);
+
         return StatusCode(StatusCodes.Status201Created);
     }
 
     [HttpGet("{id}")]
     public async Task<ActionResult<PlatformResponseDto>> GetById(Guid id)
     {
-        var platform = await platformService.GetByIdAsync(id);
-        return Ok(platform);
+        var platformEntity = await platformService.GetByIdAsync(id);
+
+        var platformDto = mapper.Map<PlatformResponseDto>(platformEntity);
+        return Ok(platformDto);
     }
 
     [HttpGet]
     public async Task<ActionResult<IEnumerable<PlatformResponseDto>>> GetAll()
     {
-        var platforms = await platformService.GetAllAsync();
-        return Ok(platforms);
+        var platformEntities = await platformService.GetAllAsync();
+
+        var platformDtos = mapper.Map<IEnumerable<PlatformResponseDto>>(platformEntities);
+        return Ok(platformDtos);
     }
 
     [HttpGet("{id}/games")]
     public async Task<ActionResult<IEnumerable<GameResponseDto>>> GetGamesByPlatformId(Guid id,
         [FromServices] IGameService gameService)
     {
-        var games = await gameService.GetGamesByPlatformIdAsync(id);
-        return Ok(games);
+        var gameEntities = await gameService.GetGamesByPlatformIdAsync(id);
+
+        var gameDtos = mapper.Map<IEnumerable<GameResponseDto>>(gameEntities);
+        return Ok(gameDtos);
     }
 
     [HttpPut]
@@ -66,7 +79,9 @@ public class PlatformsController : ControllerBase
             return BadRequest(validationResult.ToDictionary());
         }
 
-        await platformService.UpdateAsync(requestDto);
+        var platform = mapper.Map<Platform>(requestDto.Platform);
+
+        await platformService.UpdateAsync(platform);
         return NoContent();
     }
 

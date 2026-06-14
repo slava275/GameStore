@@ -1,6 +1,8 @@
+using FluentValidation;
 using GameStore.Application;
 using GameStore.Infrastructure;
 using GameStore.WebAPI.Middlewares;
+using System.Reflection;
 
 namespace GameStore.WebAPI
 {
@@ -25,6 +27,10 @@ namespace GameStore.WebAPI
 
             builder.Services.AddApplication();
             builder.Services.AddInfrastructure(builder.Configuration);
+
+            builder.Services.AddAutoMapper(cfg => cfg.AddMaps(Assembly.GetExecutingAssembly()));
+
+            builder.Services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
 
             builder.Services.AddOutputCache(options =>
             {

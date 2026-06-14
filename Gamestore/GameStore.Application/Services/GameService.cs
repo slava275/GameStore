@@ -1,6 +1,4 @@
-﻿using AutoMapper;
-using GameStore.Application.DTOs.Games;
-using GameStore.Application.Interfaces.Services;
+﻿using GameStore.Application.Interfaces.Services;
 using GameStore.Application.Interfaces.UnitOfWork;
 using GameStore.Domain.Entities;
 using GameStore.Domain.Exceptions;
@@ -9,6 +7,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
@@ -17,19 +16,18 @@ namespace GameStore.Application.Services;
 public class GameService : IGameService
 {
     private readonly IUnitOfWork unitOfWork;
-    private readonly IMapper mapper;
 
-    public GameService(IUnitOfWork unitOfWork, IMapper mapper)
+    public GameService(IUnitOfWork unitOfWork)
     {
         this.unitOfWork = unitOfWork;
-        this.mapper = mapper;
     }
 
-    public async Task CreateAsync(GameCreateRequestDto requestDto)
+    public async Task CreateAsync(Game game, IEnumerable<Guid>? genreIds, IEnumerable<Guid>? platformIds)
     {
-        Game game = mapper.Map<Game>(requestDto.Game);
-
-        game.Id = Guid.NewGuid();
+        if (game.Id == Guid.Empty)
+        {
+            game.Id = Guid.NewGuid();
+        }
 
         if (string.IsNullOrWhiteSpace(game.Key))
         {
@@ -38,17 +36,17 @@ public class GameService : IGameService
 
         await unitOfWork.GameRepository.AddAsync(game);
 
-        if (requestDto.Genres != null)
+        if (genreIds != null)
         {
-            foreach (var genreId in requestDto.Genres)
+            foreach (var genreId in genreIds)
             {
                 await unitOfWork.GameRepository.AddGenreToGameAsync(game.Id, genreId);
             }
         }
 
-        if (requestDto.Platforms != null)
+        if (platformIds != null)
         {
-            foreach (var platformId in requestDto.Platforms)
+            foreach (var platformId in platformIds)
             {
                 await unitOfWork.GameRepository.AddPlatformToGameAsync(game.Id, platformId);
             }
@@ -78,24 +76,26 @@ public class GameService : IGameService
             throw new EntityNotFoundException($"Game with key '{key}' not found.");
         }
 
-        var gameDto = mapper.Map<GameResponseDto>(game);
-        var jsonString = JsonSerializer.Serialize(gameDto, new JsonSerializerOptions { WriteIndented = true });
+        var options = new JsonSerializerOptions
+        {
+            WriteIndented = true,
+            ReferenceHandler = ReferenceHandler.IgnoreCycles
+        };
+
+        var jsonString = JsonSerializer.Serialize(game, options);
 
         var fileContents = Encoding.UTF8.GetBytes(jsonString);
-
         string fileName = $"_{game.Name}.txt";
 
         return (fileContents, fileName);
     }
 
-    public async Task<IEnumerable<GameResponseDto>> GetAllAsync()
+    public async Task<IEnumerable<Game>> GetAllAsync()
     {
-        var games = await unitOfWork.GameRepository.GetAllAsync();
-
-        return mapper.Map<IEnumerable<GameResponseDto>>(games);
+        return await unitOfWork.GameRepository.GetAllAsync();
     }
 
-    public async Task<GameResponseDto> GetByIdAsync(Guid id)
+    public async Task<Game> GetByIdAsync(Guid id)
     {
         var game = await unitOfWork.GameRepository.GetByIdAsync(id);
 
@@ -104,10 +104,10 @@ public class GameService : IGameService
             throw new EntityNotFoundException($"Game with ID '{id}' not found.");
         }
 
-        return mapper.Map<GameResponseDto>(game);
+        return game;
     }
 
-    public async Task<GameResponseDto> GetByKeyAsync(string key)
+    public async Task<Game> GetByKeyAsync(string key)
     {
         var game = await unitOfWork.GameRepository.GetByKeyAsync(key);
 
@@ -116,73 +116,73 @@ public class GameService : IGameService
             throw new EntityNotFoundException($"Game with key '{key}' not found.");
         }
 
-        return mapper.Map<GameResponseDto>(game);
+        return game;
     }
 
-    public async Task<IEnumerable<GameResponseDto>> GetGamesByGenreIdAsync(Guid genreId)
+    public async Task<IEnumerable<Game>> GetGamesByGenreIdAsync(Guid genreId)
     {
-        var games = await unitOfWork.GameRepository.GetByGenreIdAsync(genreId);
-        return mapper.Map<IEnumerable<GameResponseDto>>(games);
+        return await unitOfWork.GameRepository.GetByGenreIdAsync(genreId);
     }
 
-    public async Task<IEnumerable<GameResponseDto>> GetGamesByPlatformIdAsync(Guid platformId)
+    public async Task<IEnumerable<Game>> GetGamesByPlatformIdAsync(Guid platformId)
     {
-        var games = await unitOfWork.GameRepository.GetByPlatformIdAsync(platformId);
-        return mapper.Map<IEnumerable<GameResponseDto>>(games);
+        return await unitOfWork.GameRepository.GetByPlatformIdAsync(platformId);
     }
 
-    public async Task UpdateAsync(GameUpdateRequestDto requestDto)
+    public async Task UpdateAsync(Game game, IEnumerable<Guid>? genreIds, IEnumerable<Guid>? platformIds)
     {
-        var game = await unitOfWork.GameRepository.GetByIdAsync(requestDto.Game.Id);
-        if (game == null)
+        var existingGame = await unitOfWork.GameRepository.GetByIdAsync(game.Id);
+        if (existingGame == null)
         {
-            throw new EntityNotFoundException($"Game with ID '{requestDto.Game.Id}' not found.");
+            throw new EntityNotFoundException($"Game with ID '{game.Id}' not found.");
         }
 
-        var currentGenres = await unitOfWork.GenreRepository.GetByGameKeyAsync(game.Key);
-        var currentGenreIds = currentGenres.Select(g => g.Id).ToList();
+        existingGame.Name = game.Name;
 
-        var currentPlatforms = await unitOfWork.PlatformRepository.GetByGameKeyAsync(game.Key);
-        var currentPlatformIds = currentPlatforms.Select(p => p.Id).ToList();
-
-        mapper.Map(requestDto.Game, game);
-        unitOfWork.GameRepository.Update(game);
-
-        // Оновлення Жанрів
-        if (requestDto.Genres != null)
+        if (!string.IsNullOrWhiteSpace(game.Key) && game.Key != existingGame.Key)
         {
-            var newGenreIds = requestDto.Genres.ToList();
+            existingGame.Key = game.Key;
+        }
+
+        unitOfWork.GameRepository.Update(existingGame);
+
+        if (genreIds != null)
+        {
+            var currentGenres = await unitOfWork.GenreRepository.GetByGameKeyAsync(existingGame.Key);
+            var currentGenreIds = currentGenres.Select(g => g.Id).ToList();
+            var newGenreIds = genreIds.ToList();
 
             var genresToRemove = currentGenreIds.Except(newGenreIds).ToList();
             var genresToAdd = newGenreIds.Except(currentGenreIds).ToList();
 
             foreach (var genreId in genresToRemove)
             {
-                await unitOfWork.GameRepository.RemoveGenreFromGameAsync(game.Id, genreId);
+                await unitOfWork.GameRepository.RemoveGenreFromGameAsync(existingGame.Id, genreId);
             }
 
             foreach (var genreId in genresToAdd)
             {
-                await unitOfWork.GameRepository.AddGenreToGameAsync(game.Id, genreId);
+                await unitOfWork.GameRepository.AddGenreToGameAsync(existingGame.Id, genreId);
             }
         }
 
-        // Оновлення Платформ
-        if (requestDto.Platforms != null)
+        if (platformIds != null)
         {
-            var newPlatformIds = requestDto.Platforms.ToList();
+            var currentPlatforms = await unitOfWork.PlatformRepository.GetByGameKeyAsync(existingGame.Key);
+            var currentPlatformIds = currentPlatforms.Select(p => p.Id).ToList();
+            var newPlatformIds = platformIds.ToList();
 
             var platformsToRemove = currentPlatformIds.Except(newPlatformIds).ToList();
             var platformsToAdd = newPlatformIds.Except(currentPlatformIds).ToList();
 
             foreach (var platformId in platformsToRemove)
             {
-                await unitOfWork.GameRepository.RemovePlatformFromGameAsync(game.Id, platformId);
+                await unitOfWork.GameRepository.RemovePlatformFromGameAsync(existingGame.Id, platformId);
             }
 
             foreach (var platformId in platformsToAdd)
             {
-                await unitOfWork.GameRepository.AddPlatformToGameAsync(game.Id, platformId);
+                await unitOfWork.GameRepository.AddPlatformToGameAsync(existingGame.Id, platformId);
             }
         }
 
@@ -191,7 +191,7 @@ public class GameService : IGameService
 
     private async Task<string> GenerateUniqueGameKeyAsync(string name)
     {
-        // Видаляємо всі спецсимволи, залишаємо лише літери, цифри та замінюємо пробіли на дефіси
+        // Remove all special characters, leave only letters, numbers, and replace spaces with hyphens
         var baseKey = Regex.Replace(name.ToLowerInvariant(), @"[^a-z0-9]+", "-").Trim('-');
 
         var existingKeys = await unitOfWork.GameRepository.GetKeysByPrefixAsync(baseKey);
@@ -201,10 +201,10 @@ public class GameService : IGameService
             return baseKey;
         }
 
-        // Якщо є, шукаємо найбільше число після дефісу і додаємо 1
+        // If it exists, find the highest number after the hyphen and add 1
         var maxNumber = existingKeys
             .Select(k => k.Replace(baseKey + "-", ""))
-            .Where(k => int.TryParse(k, out _)) // Беремо тільки ті, де є цифри
+            .Where(k => int.TryParse(k, out _)) // Take only those with numbers
             .Select(int.Parse)
             .DefaultIfEmpty(0)
             .Max();

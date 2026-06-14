@@ -1,12 +1,12 @@
 ﻿using FluentValidation;
-using GameStore.Application.DTOs.Genres;
+using GameStore.WebAPI.DTOs.Genres;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace GameStore.Application.Validators.Genres;
+namespace GameStore.WebAPI.Validators.Genres;
 
 public class GenreUpdateRequestValidator : AbstractValidator<GenreUpdateRequestDto>
 {

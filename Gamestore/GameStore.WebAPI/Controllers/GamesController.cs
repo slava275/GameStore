@@ -1,8 +1,10 @@
-﻿using FluentValidation;
-using GameStore.Application.DTOs.Games;
-using GameStore.Application.DTOs.Genres;
-using GameStore.Application.DTOs.Platforms;
+﻿using AutoMapper;
+using FluentValidation;
 using GameStore.Application.Interfaces.Services;
+using GameStore.Domain.Entities;
+using GameStore.WebAPI.DTOs.Games;
+using GameStore.WebAPI.DTOs.Genres;
+using GameStore.WebAPI.DTOs.Platforms;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
@@ -14,11 +16,13 @@ namespace GameStore.WebAPI.Controllers;
 [ApiController]
 public class GamesController : ControllerBase
 {
-    private readonly IGameService gameRepository;
+    private readonly IGameService gameService;
+    private readonly IMapper mapper;
 
-    public GamesController(IGameService gameRepository)
+    public GamesController(IGameService gameService, IMapper mapper)
     {
-        this.gameRepository = gameRepository;
+        this.gameService = gameService;
+        this.mapper = mapper;
     }
 
     [HttpPost]
@@ -32,52 +36,65 @@ public class GamesController : ControllerBase
             return BadRequest(validationResult.ToDictionary());
         }
 
-        await gameRepository.CreateAsync(requestDto);
+        var gameEntity = mapper.Map<Game>(requestDto.Game);
+
+        await gameService.CreateAsync(gameEntity, requestDto.Genres, requestDto.Platforms);
+
         return StatusCode(StatusCodes.Status201Created);
     }
 
     [HttpGet("{key}")]
     public async Task<ActionResult<GameResponseDto>> GetByKey(string key)
     {
-        var game = await gameRepository.GetByKeyAsync(key);
-        return Ok(game);
+        var gameEntity = await gameService.GetByKeyAsync(key);
+
+        var gameDto = mapper.Map<GameResponseDto>(gameEntity);
+        return Ok(gameDto);
     }
 
     [HttpGet("{key}/file")]
     public async Task<IActionResult> DownloadFile(string key)
     {
-        var (fileContents, fileName) = await gameRepository.DownloadGameFileAsync(key);
+        var (fileContents, fileName) = await gameService.DownloadGameFileAsync(key);
         return File(fileContents, "application/octet-stream", fileName);
     }
 
     [HttpGet("find/{id}")]
     public async Task<ActionResult<GameResponseDto>> GetById(Guid id)
     {
-        var game = await gameRepository.GetByIdAsync(id);
-        return Ok(game);
+        var gameEntity = await gameService.GetByIdAsync(id);
+
+        var gameDto = mapper.Map<GameResponseDto>(gameEntity);
+        return Ok(gameDto);
     }
 
     [HttpGet]
     public async Task<ActionResult<IEnumerable<GameResponseDto>>> GetAll()
     {
-        var games = await gameRepository.GetAllAsync();
-        return Ok(games);
+        var gameEntities = await gameService.GetAllAsync();
+
+        var gameDtos = mapper.Map<IEnumerable<GameResponseDto>>(gameEntities);
+        return Ok(gameDtos);
     }
 
     [HttpGet("{key}/genres")]
     public async Task<ActionResult<IEnumerable<GenreResponseDto>>> GetGenresByGameKey(string key,
         [FromServices] IGenreService genreService)
     {
-        var genres = await genreService.GetByGameKeyAsync(key);
-        return Ok(genres);
+        var genreEntities = await genreService.GetByGameKeyAsync(key);
+
+        var genreDtos = mapper.Map<IEnumerable<GenreResponseDto>>(genreEntities);
+        return Ok(genreDtos);
     }
 
     [HttpGet("{key}/platforms")]
     public async Task<ActionResult<IEnumerable<PlatformResponseDto>>> GetPlatformsByGameKey(string key,
         [FromServices] IPlatformService platformService)
     {
-        var platforms = await platformService.GetByGameKeyAsync(key);
-        return Ok(platforms);
+        var platformEntities = await platformService.GetByGameKeyAsync(key);
+
+        var platformDtos = mapper.Map<IEnumerable<PlatformResponseDto>>(platformEntities);
+        return Ok(platformDtos);
     }
 
     [HttpPut]
@@ -91,14 +108,17 @@ public class GamesController : ControllerBase
             return BadRequest(validationResult.ToDictionary());
         }
 
-        await gameRepository.UpdateAsync(requestDto);
+        var gameEntity = mapper.Map<Game>(requestDto.Game);
+
+        await gameService.UpdateAsync(gameEntity, requestDto.Genres, requestDto.Platforms);
+
         return NoContent();
     }
 
     [HttpDelete("{key}")]
     public async Task<IActionResult> Delete(string key)
     {
-        await gameRepository.DeleteByKeyAsync(key);
+        await gameService.DeleteByKeyAsync(key);
         return NoContent();
     }
 }

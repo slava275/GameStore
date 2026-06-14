@@ -4,11 +4,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace GameStore.Application.DTOs.Games;
+namespace GameStore.WebAPI.DTOs.Platforms;
 
-public record GameResponseDto(
+public record PlatformResponseDto(
     Guid Id,
-    string Name,
-    string Key,
-    string? Description
+    string Type
 );

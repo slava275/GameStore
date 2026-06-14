@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace GameStore.Application.DTOs.Platforms;
+namespace GameStore.WebAPI.DTOs.Platforms;
 
 public record PlatformUpdateRequestDto(PlatformUpdateFieldsDto Platform);
 

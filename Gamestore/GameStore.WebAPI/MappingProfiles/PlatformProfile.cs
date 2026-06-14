@@ -1,5 +1,5 @@
 ﻿using AutoMapper;
-using GameStore.Application.DTOs.Platforms;
+using GameStore.WebAPI.DTOs.Platforms;
 using GameStore.Domain.Entities;
 using System;
 using System.Collections.Generic;
@@ -7,7 +7,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace GameStore.Application.MappingProfiles;
+namespace GameStore.WebAPI.MappingProfiles;
 
 public class PlatformProfile : Profile
 {

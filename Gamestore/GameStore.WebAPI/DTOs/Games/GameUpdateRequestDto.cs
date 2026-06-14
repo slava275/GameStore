@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace GameStore.Application.DTOs.Games;
+namespace GameStore.WebAPI.DTOs.Games;
 
 public record GameUpdateRequestDto(
         GameUpdateFieldsDto Game,

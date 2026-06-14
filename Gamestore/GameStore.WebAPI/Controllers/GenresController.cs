@@ -1,7 +1,9 @@
-﻿using FluentValidation;
-using GameStore.Application.DTOs.Games;
-using GameStore.Application.DTOs.Genres;
+﻿using AutoMapper;
+using FluentValidation;
 using GameStore.Application.Interfaces.Services;
+using GameStore.Domain.Entities;
+using GameStore.WebAPI.DTOs.Games;
+using GameStore.WebAPI.DTOs.Genres;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
@@ -14,9 +16,12 @@ namespace GameStore.WebAPI.Controllers;
 public class GenresController : ControllerBase
 {
     private readonly IGenreService genreService;
-    public GenresController(IGenreService genreService)
+    private readonly IMapper mapper;
+
+    public GenresController(IGenreService genreService, IMapper mapper)
     {
         this.genreService = genreService;
+        this.mapper = mapper;
     }
 
     [HttpPost]
@@ -30,37 +35,47 @@ public class GenresController : ControllerBase
             return BadRequest(validationResult.ToDictionary());
         }
 
-        await genreService.CreateAsync(requestDto);
+        var genre = mapper.Map<Genre>(requestDto.Genre);
+
+        await genreService.CreateAsync(genre);
         return StatusCode(StatusCodes.Status201Created);
     }
 
     [HttpGet("{id}")]
     public async Task<ActionResult<GenreResponseDto>> GetById(Guid id)
     {
-        var genre = await genreService.GetByIdAsync(id);
-        return Ok(genre);
+        var genreEntity = await genreService.GetByIdAsync(id);
+
+        var genreDto = mapper.Map<GenreResponseDto>(genreEntity);
+        return Ok(genreDto);
     }
 
     [HttpGet]
     public async Task<ActionResult<IEnumerable<GenreResponseDto>>> GetAll()
     {
-        var genres = await genreService.GetAllAsync();
-        return Ok(genres);
+        var genreEntities = await genreService.GetAllAsync();
+
+        var genreDtos = mapper.Map<IEnumerable<GenreResponseDto>>(genreEntities);
+        return Ok(genreDtos);
     }
 
     [HttpGet("{id}/genres")]
     public async Task<ActionResult<IEnumerable<GenreResponseDto>>> GetByParentId(Guid id)
     {
-        var genres = await genreService.GetByParentIdAsync(id);
-        return Ok(genres);
+        var genreEntities = await genreService.GetByParentIdAsync(id);
+
+        var genreDtos = mapper.Map<IEnumerable<GenreResponseDto>>(genreEntities);
+        return Ok(genreDtos);
     }
 
     [HttpGet("{id}/games")]
     public async Task<ActionResult<IEnumerable<GameResponseDto>>> GetGamesByGenreId(Guid id,
         [FromServices] IGameService gameService)
     {
-        var games = await gameService.GetGamesByGenreIdAsync(id);
-        return Ok(games);
+        var gameEntities = await gameService.GetGamesByGenreIdAsync(id);
+
+        var gameDtos = mapper.Map<IEnumerable<GameResponseDto>>(gameEntities);
+        return Ok(gameDtos);
     }
 
     [HttpPut]
@@ -73,7 +88,9 @@ public class GenresController : ControllerBase
             return BadRequest(validationResult.ToDictionary());
         }
 
-        await genreService.UpdateAsync(requestDto);
+        var genre = mapper.Map<Genre>(requestDto.Genre);
+
+        await genreService.UpdateAsync(genre);
         return NoContent();
     }
 
