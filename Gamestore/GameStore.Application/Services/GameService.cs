@@ -138,6 +138,7 @@ public class GameService : IGameService
         }
 
         existingGame.Name = game.Name;
+        existingGame.Description = game.Description;
 
         if (!string.IsNullOrWhiteSpace(game.Key) && game.Key != existingGame.Key)
         {
