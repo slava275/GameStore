@@ -10,77 +10,6 @@ namespace GameStore.Infrastructure.Extensions;
 
 public static class ModelBuilderExtensions
 {
-    public static void ApplyConfigurations(this ModelBuilder modelBuilder)
-    {
-        modelBuilder.Entity<Game>(entity =>
-        {
-            entity.HasKey(g => g.Id);
-            entity.HasIndex(g => g.Key).IsUnique();
-
-            entity.Property(g => g.Name).IsRequired().HasMaxLength(100);
-            entity.Property(g => g.Key).IsRequired().HasMaxLength(50);
-            entity.Property(g => g.Description).IsRequired(false).HasMaxLength(1000);
-        });
-
-        modelBuilder.Entity<Genre>(entity =>
-        {
-            entity.HasKey(g => g.Id);
-            entity.HasIndex(g => g.Name)
-                .IsUnique();
-
-            entity.Property(g => g.Name)
-                .IsRequired()
-                .HasMaxLength(100);
-
-            entity.HasOne<Genre>()
-                  .WithMany()
-                  .HasForeignKey(g => g.ParentGenreId)
-                  .IsRequired(false)
-                  .OnDelete(DeleteBehavior.Restrict);
-        });
-
-        modelBuilder.Entity<Platform>(entity =>
-        {
-            entity.HasKey(p => p.Id);
-            entity.HasIndex(p => p.Type)
-                .IsUnique();
-
-            entity.Property(p => p.Type)
-                .IsRequired()
-                .HasMaxLength(100);
-        });
-
-        modelBuilder.Entity<GameGenre>(entity =>
-        {
-            entity.HasKey(gg => new { gg.GameId, gg.GenreId });
-
-            entity.HasOne<Game>()
-                  .WithMany()
-                  .HasForeignKey(gg => gg.GameId)
-                  .OnDelete(DeleteBehavior.Cascade);
-
-            entity.HasOne<Genre>()
-                  .WithMany()
-                  .HasForeignKey(gg => gg.GenreId)
-                  .OnDelete(DeleteBehavior.Restrict);
-        });
-
-        modelBuilder.Entity<GamePlatform>(entity =>
-        {
-            entity.HasKey(gp => new { gp.GameId, gp.PlatformId });
-
-            entity.HasOne<Game>()
-                  .WithMany()
-                  .HasForeignKey(gp => gp.GameId)
-                  .OnDelete(DeleteBehavior.Cascade);
-
-            entity.HasOne<Platform>()
-                  .WithMany()
-                  .HasForeignKey(gp => gp.PlatformId)
-                  .OnDelete(DeleteBehavior.Restrict);
-        });
-    }
-
     public static void SeedData(this ModelBuilder modelBuilder)
     {
         var strategyId = Guid.Parse("11111111-1111-1111-1111-111111111111");
@@ -99,7 +28,7 @@ public static class ModelBuilderExtensions
         );
 
         modelBuilder.Entity<Genre>().HasData(
-            // Базові жанри
+            // Basic genres
             new Genre { Id = strategyId, Name = "Strategy", ParentGenreId = null },
             new Genre { Id = rpgId, Name = "RPG", ParentGenreId = null },
             new Genre { Id = sportsId, Name = "Sports", ParentGenreId = null },
@@ -108,17 +37,17 @@ public static class ModelBuilderExtensions
             new Genre { Id = adventureId, Name = "Adventure", ParentGenreId = null },
             new Genre { Id = puzzleId, Name = "Puzzle & Skill", ParentGenreId = null },
 
-            // Піджанри Strategy
+            // Subgenres of Strategy
             new Genre { Id = Guid.NewGuid(), Name = "RTS", ParentGenreId = strategyId },
             new Genre { Id = Guid.NewGuid(), Name = "TBS", ParentGenreId = strategyId },
 
-            // Піджанри Races
+            // Subgenres of Races
             new Genre { Id = Guid.NewGuid(), Name = "Rally", ParentGenreId = racesId },
             new Genre { Id = Guid.NewGuid(), Name = "Arcade", ParentGenreId = racesId },
             new Genre { Id = Guid.NewGuid(), Name = "Formula", ParentGenreId = racesId },
             new Genre { Id = Guid.NewGuid(), Name = "Off-road", ParentGenreId = racesId },
 
-            // Піджанри Action
+            // Subgenres of Action
             new Genre { Id = Guid.NewGuid(), Name = "FPS", ParentGenreId = actionId },
             new Genre { Id = Guid.NewGuid(), Name = "TPS", ParentGenreId = actionId }
         );
