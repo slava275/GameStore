@@ -14,10 +14,4 @@ public interface IGameRepository : IBaseRepository<Game>
     Task<IEnumerable<Game>> GetByGenreIdAsync(Guid genreId);
     Task<IEnumerable<Game>> GetByPlatformIdAsync(Guid platformId);
     Task<Game?> GetByIdWithRelationsAsync(Guid id);
-
-    Task AddGenreToGameAsync(Guid gameId, Guid genreId);
-    Task RemoveGenreFromGameAsync(Guid gameId, Guid genreId);
-
-    Task AddPlatformToGameAsync(Guid gameId, Guid platformId);
-    Task RemovePlatformFromGameAsync(Guid gameId, Guid platformId);
 }

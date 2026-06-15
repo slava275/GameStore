@@ -31,24 +31,21 @@ public class CreateGameCommandHandler : IRequestHandler<CreateGameCommand, Guid>
             gameEntity.Key = await GenerateUniqueGameKeyAsync(request.Game.Name);
         }
 
-        await unitOfWork.GameRepository.AddAsync(gameEntity);
-
         if (request.Genres != null)
         {
-            foreach (var genreId in request.Genres)
-            {
-                await unitOfWork.GameRepository.AddGenreToGameAsync(gameEntity.Id, genreId);
-            }
+            gameEntity.GameGenres = request.Genres
+                .Select(genreId => new GameGenre { GameId = gameEntity.Id, GenreId = genreId })
+                .ToList();
         }
 
         if (request.Platforms != null)
         {
-            foreach (var platformId in request.Platforms)
-            {
-                await unitOfWork.GameRepository.AddPlatformToGameAsync(gameEntity.Id, platformId);
-            }
+            gameEntity.GamePlatforms = request.Platforms
+                .Select(platformId => new GamePlatform { GameId = gameEntity.Id, PlatformId = platformId })
+                .ToList();
         }
 
+        await unitOfWork.GameRepository.AddAsync(gameEntity);
         await unitOfWork.SaveChangesAsync();
 
         return gameEntity.Id;

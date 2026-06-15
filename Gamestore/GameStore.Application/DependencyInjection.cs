@@ -1,6 +1,4 @@
 ﻿using FluentValidation;
-using GameStore.Application.Interfaces.Services;
-using GameStore.Application.Services;
 using GameStore.Application.Validation;
 using Microsoft.Extensions.DependencyInjection;
 using System;
@@ -26,10 +24,6 @@ public static class DependencyInjection
         });
 
         services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
-
-        services.AddScoped<IGameService, GameService>();
-        services.AddScoped<IGenreService, GenreService>();
-        services.AddScoped<IPlatformService, PlatformService>();
 
         return services;
     }

@@ -28,10 +28,6 @@ namespace GameStore.WebAPI
             builder.Services.AddApplication();
             builder.Services.AddInfrastructure(builder.Configuration);
 
-            builder.Services.AddAutoMapper(cfg => cfg.AddMaps(Assembly.GetExecutingAssembly()));
-
-            builder.Services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
-
             builder.Services.AddOutputCache(options =>
             {
                 options.AddBasePolicy(builder =>
