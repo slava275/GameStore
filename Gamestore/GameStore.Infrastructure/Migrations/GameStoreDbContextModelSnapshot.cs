@@ -62,7 +62,7 @@ namespace GameStore.Infrastructure.Migrations
 
                     b.HasIndex("GenreId");
 
-                    b.ToTable("GameGenres");
+                    b.ToTable("GameGenres", (string)null);
                 });
 
             modelBuilder.Entity("GameStore.Domain.Entities.GamePlatform", b =>
@@ -77,7 +77,7 @@ namespace GameStore.Infrastructure.Migrations
 
                     b.HasIndex("PlatformId");
 
-                    b.ToTable("GamePlatforms");
+                    b.ToTable("GamePlatforms", (string)null);
                 });
 
             modelBuilder.Entity("GameStore.Domain.Entities.Genre", b =>
@@ -141,49 +141,49 @@ namespace GameStore.Infrastructure.Migrations
                         },
                         new
                         {
-                            Id = new Guid("7f16d025-eb4c-45f9-b37e-f573d5b34599"),
+                            Id = new Guid("d9753199-32d4-4fb2-9e12-d107e6ea75ca"),
                             Name = "RTS",
                             ParentGenreId = new Guid("11111111-1111-1111-1111-111111111111")
                         },
                         new
                         {
-                            Id = new Guid("50076806-37dc-406e-8b24-dc9fed42628e"),
+                            Id = new Guid("6c245467-efae-43b4-a3dc-79adf80f64f7"),
                             Name = "TBS",
                             ParentGenreId = new Guid("11111111-1111-1111-1111-111111111111")
                         },
                         new
                         {
-                            Id = new Guid("e38afb23-c287-4ea0-bd4d-0a909783fc42"),
+                            Id = new Guid("0c2f69e6-7f15-4e3a-8a6e-321c82b1a378"),
                             Name = "Rally",
                             ParentGenreId = new Guid("44444444-4444-4444-4444-444444444444")
                         },
                         new
                         {
-                            Id = new Guid("559db212-0bd4-41bf-bc2f-4d7591ea34d4"),
+                            Id = new Guid("2fcd25f4-7855-4748-9ac3-0a75583a4668"),
                             Name = "Arcade",
                             ParentGenreId = new Guid("44444444-4444-4444-4444-444444444444")
                         },
                         new
                         {
-                            Id = new Guid("3a3838c4-bc3b-43d1-9dc6-b71fa079524c"),
+                            Id = new Guid("8d491009-19bd-45cc-aacb-da460dd99010"),
                             Name = "Formula",
                             ParentGenreId = new Guid("44444444-4444-4444-4444-444444444444")
                         },
                         new
                         {
-                            Id = new Guid("d21facbd-2f5b-42a9-806e-062fd5d41d69"),
+                            Id = new Guid("da23a20a-d30d-48eb-a69a-69a02d23a5e8"),
                             Name = "Off-road",
                             ParentGenreId = new Guid("44444444-4444-4444-4444-444444444444")
                         },
                         new
                         {
-                            Id = new Guid("1c012151-1f69-4e13-ba83-263ef1df0a3b"),
+                            Id = new Guid("e5c5d0e1-5a08-4f8d-b937-55b888e786d5"),
                             Name = "FPS",
                             ParentGenreId = new Guid("55555555-5555-5555-5555-555555555555")
                         },
                         new
                         {
-                            Id = new Guid("4aa0a579-70a6-4ff9-b676-e87d61d63234"),
+                            Id = new Guid("87d4ed8f-f6f3-4d5b-844d-31e5bb714a9a"),
                             Name = "TPS",
                             ParentGenreId = new Guid("55555555-5555-5555-5555-555555555555")
                         });
@@ -232,32 +232,40 @@ namespace GameStore.Infrastructure.Migrations
 
             modelBuilder.Entity("GameStore.Domain.Entities.GameGenre", b =>
                 {
-                    b.HasOne("GameStore.Domain.Entities.Game", null)
-                        .WithMany()
+                    b.HasOne("GameStore.Domain.Entities.Game", "Game")
+                        .WithMany("GameGenres")
                         .HasForeignKey("GameId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("GameStore.Domain.Entities.Genre", null)
-                        .WithMany()
+                    b.HasOne("GameStore.Domain.Entities.Genre", "Genre")
+                        .WithMany("GameGenres")
                         .HasForeignKey("GenreId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Game");
+
+                    b.Navigation("Genre");
                 });
 
             modelBuilder.Entity("GameStore.Domain.Entities.GamePlatform", b =>
                 {
-                    b.HasOne("GameStore.Domain.Entities.Game", null)
-                        .WithMany()
+                    b.HasOne("GameStore.Domain.Entities.Game", "Game")
+                        .WithMany("GamePlatforms")
                         .HasForeignKey("GameId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("GameStore.Domain.Entities.Platform", null)
-                        .WithMany()
+                    b.HasOne("GameStore.Domain.Entities.Platform", "Platform")
+                        .WithMany("GamePlatforms")
                         .HasForeignKey("PlatformId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Game");
+
+                    b.Navigation("Platform");
                 });
 
             modelBuilder.Entity("GameStore.Domain.Entities.Genre", b =>
@@ -266,6 +274,23 @@ namespace GameStore.Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("ParentGenreId")
                         .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("GameStore.Domain.Entities.Game", b =>
+                {
+                    b.Navigation("GameGenres");
+
+                    b.Navigation("GamePlatforms");
+                });
+
+            modelBuilder.Entity("GameStore.Domain.Entities.Genre", b =>
+                {
+                    b.Navigation("GameGenres");
+                });
+
+            modelBuilder.Entity("GameStore.Domain.Entities.Platform", b =>
+                {
+                    b.Navigation("GamePlatforms");
                 });
 #pragma warning restore 612, 618
         }
