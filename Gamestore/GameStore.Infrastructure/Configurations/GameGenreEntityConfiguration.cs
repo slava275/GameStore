@@ -14,16 +14,18 @@ public class GameGenreEntityConfiguration : IEntityTypeConfiguration<GameGenre>
 {
     public void Configure(EntityTypeBuilder<GameGenre> builder)
     {
+        builder.ToTable("GameGenres");
+
         builder.HasKey(gg => new { gg.GameId, gg.GenreId });
 
-        builder.HasOne<Game>()
-                .WithMany()
-                .HasForeignKey(gg => gg.GameId)
-                .OnDelete(DeleteBehavior.Cascade);
+        builder.HasOne(gg => gg.Game)
+            .WithMany(g => g.GameGenres)
+            .HasForeignKey(gg => gg.GameId)
+            .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasOne<Genre>()
-                .WithMany()
-                .HasForeignKey(gg => gg.GenreId)
-                .OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne(gg => gg.Genre)
+            .WithMany(g => g.GameGenres)
+            .HasForeignKey(gg => gg.GenreId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

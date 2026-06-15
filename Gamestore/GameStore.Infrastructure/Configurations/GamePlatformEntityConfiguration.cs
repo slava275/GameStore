@@ -14,15 +14,17 @@ public class GamePlatformEntityConfiguration : IEntityTypeConfiguration<GamePlat
 {
     public void Configure(EntityTypeBuilder<GamePlatform> builder)
     {
+        builder.ToTable("GamePlatforms");
+
         builder.HasKey(gp => new { gp.GameId, gp.PlatformId });
 
-        builder.HasOne<Game>()
-                .WithMany()
+        builder.HasOne(gp => gp.Game)
+                .WithMany(gp => gp.GamePlatforms)
                 .HasForeignKey(gp => gp.GameId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasOne<Platform>()
-                .WithMany()
+        builder.HasOne(gp => gp.Platform)
+                .WithMany(gp => gp.GamePlatforms)
                 .HasForeignKey(gp => gp.PlatformId)
                 .OnDelete(DeleteBehavior.Restrict);
     }
