@@ -49,14 +49,7 @@ public class PlatformRepository : IPlatformRepository
         return await context.Games
             .AsNoTracking()
             .Where(g => g.Key == gameKey)
-            .Join(context.GamePlatforms,
-                  g => g.Id,
-                  gp => gp.GameId,
-                  (g, gp) => gp)
-            .Join(context.Platforms,
-                  gp => gp.PlatformId,
-                  platform => platform.Id,
-                  (gp, platform) => platform)
+            .SelectMany(g => g.GamePlatforms.Select(gp => gp.Platform))
             .ToListAsync();
     }
 

@@ -55,14 +55,7 @@ public class GenreRepository : IGenreRepository
         return await context.Games
             .AsNoTracking()
             .Where(g => g.Key == gameKey)
-            .Join(context.GameGenres,
-                  g => g.Id,
-                  gg => gg.GameId,
-                  (g, gg) => gg)
-            .Join(context.Genres,
-                  gg => gg.GenreId,
-                  genre => genre.Id,
-                  (gg, genre) => genre)
+            .SelectMany(g => g.GameGenres.Select(gg => gg.Genre))
             .ToListAsync();
     }
 

@@ -64,10 +64,7 @@ public class GameRepository : IGameRepository
         return await context.GameGenres
             .AsNoTracking()
             .Where(gg => gg.GenreId == genreId)
-            .Join(context.Games,
-                 gg => gg.GameId,
-                 game => game.Id,
-                 (gg, game) => game)
+            .Select(gg => gg.Game)
             .ToListAsync();
     }
 
@@ -90,10 +87,7 @@ public class GameRepository : IGameRepository
         return await context.GamePlatforms
             .AsNoTracking()
             .Where(gp => gp.PlatformId == platformId)
-            .Join(context.Games,
-                 gp => gp.GameId,
-                 game => game.Id,
-                 (gp, game) => game)
+            .Select(gp => gp.Game)
             .ToListAsync();
     }
 
