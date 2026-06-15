@@ -1,15 +1,10 @@
 ﻿using GameStore.Application.DTOs;
+using GameStore.Application.Features.Games.Queries;
 using GameStore.Application.Features.Genres.Commands;
 using GameStore.Application.Features.Genres.Queries;
-using GameStore.WebAPI.DTOs.Games; // Тимчасово для GameResponseDto
-using GameStore.WebAPI.DTOs.Genres;
 using MediatR;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 
 namespace GameStore.WebAPI.Controllers;
 
@@ -59,10 +54,11 @@ public class GenresController : ControllerBase
     }
 
     [HttpGet("{id:guid}/games")]
-    [ProducesResponseType(typeof(IEnumerable<GameResponseDto>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<IEnumerable<GameResponseDto>>> GetGamesByGenreId(Guid id)
+    [ProducesResponseType(typeof(IEnumerable<GameResponseDTO>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<IEnumerable<GameResponseDTO>>> GetGamesByGenreId(Guid id)
     {
-        throw new NotImplementedException("Перенесемо цей метод, як тільки зробимо фічу Games");
+        var result = await _mediator.Send(new GetGamesByGenreIdQuery(id));
+        return Ok(result);
     }
 
     [HttpPut]

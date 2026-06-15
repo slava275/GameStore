@@ -13,6 +13,7 @@ public interface IGameRepository : IBaseRepository<Game>
     Task<IEnumerable<string>> GetKeysByPrefixAsync(string prefix);
     Task<IEnumerable<Game>> GetByGenreIdAsync(Guid genreId);
     Task<IEnumerable<Game>> GetByPlatformIdAsync(Guid platformId);
+    Task<Game?> GetByIdWithRelationsAsync(Guid id);
 
     Task AddGenreToGameAsync(Guid gameId, Guid genreId);
     Task RemoveGenreFromGameAsync(Guid gameId, Guid genreId);

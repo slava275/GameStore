@@ -1,10 +1,9 @@
-﻿using AutoMapper;
-using FluentValidation;
-using GameStore.Application.Interfaces.Services;
-using GameStore.Domain.Entities;
-using GameStore.WebAPI.DTOs.Games;
-using GameStore.WebAPI.DTOs.Genres;
-using GameStore.WebAPI.DTOs.Platforms;
+﻿using GameStore.Application.DTOs;
+using GameStore.Application.Features.Games.Commands;
+using GameStore.Application.Features.Games.Queries;
+using GameStore.Application.Features.Genres.Queries;
+using GameStore.Application.Features.Platforms.Queries;
+using MediatR;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
@@ -16,109 +15,83 @@ namespace GameStore.WebAPI.Controllers;
 [ApiController]
 public class GamesController : ControllerBase
 {
-    private readonly IGameService gameService;
-    private readonly IMapper mapper;
+    private readonly IMediator _mediator;
 
-    public GamesController(IGameService gameService, IMapper mapper)
+    public GamesController(IMediator mediator)
     {
-        this.gameService = gameService;
-        this.mapper = mapper;
+        _mediator = mediator;
     }
 
     [HttpPost]
-    public async Task<IActionResult> Create(GameCreateRequestDto requestDto,
-        [FromServices] IValidator<GameCreateRequestDto> validator)
+    [ProducesResponseType(StatusCodes.Status201Created)]
+    public async Task<IActionResult> Create([FromBody] CreateGameCommand command)
     {
-        var validationResult = await validator.ValidateAsync(requestDto);
+        var gameId = await _mediator.Send(command);
 
-        if (!validationResult.IsValid)
-        {
-            return BadRequest(validationResult.ToDictionary());
-        }
-
-        var gameEntity = mapper.Map<Game>(requestDto.Game);
-
-        await gameService.CreateAsync(gameEntity, requestDto.Genres, requestDto.Platforms);
-
-        return StatusCode(StatusCodes.Status201Created);
+        return StatusCode(StatusCodes.Status201Created, new { Id = gameId });
     }
 
     [HttpGet("{key}")]
-    public async Task<ActionResult<GameResponseDto>> GetByKey(string key)
+    [ProducesResponseType(typeof(GameResponseDTO), StatusCodes.Status200OK)]
+    public async Task<ActionResult<GameResponseDTO>> GetByKey(string key)
     {
-        var gameEntity = await gameService.GetByKeyAsync(key);
-
-        var gameDto = mapper.Map<GameResponseDto>(gameEntity);
-        return Ok(gameDto);
+        var result = await _mediator.Send(new GetGameByKeyQuery(key));
+        return Ok(result);
     }
 
     [HttpGet("{key}/file")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> DownloadFile(string key)
     {
-        var (fileContents, fileName) = await gameService.DownloadGameFileAsync(key);
+        var (fileContents, fileName) = await _mediator.Send(new DownloadGameFileQuery(key));
         return File(fileContents, "application/octet-stream", fileName);
     }
 
-    [HttpGet("find/{id}")]
-    public async Task<ActionResult<GameResponseDto>> GetById(Guid id)
+    [HttpGet("find/{id:guid}")]
+    [ProducesResponseType(typeof(GameResponseDTO), StatusCodes.Status200OK)]
+    public async Task<ActionResult<GameResponseDTO>> GetById(Guid id)
     {
-        var gameEntity = await gameService.GetByIdAsync(id);
-
-        var gameDto = mapper.Map<GameResponseDto>(gameEntity);
-        return Ok(gameDto);
+        var result = await _mediator.Send(new GetGameByIdQuery(id));
+        return Ok(result);
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<GameResponseDto>>> GetAll()
+    [ProducesResponseType(typeof(IEnumerable<GameResponseDTO>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<IEnumerable<GameResponseDTO>>> GetAll()
     {
-        var gameEntities = await gameService.GetAllAsync();
-
-        var gameDtos = mapper.Map<IEnumerable<GameResponseDto>>(gameEntities);
-        return Ok(gameDtos);
+        var result = await _mediator.Send(new GetAllGamesQuery());
+        return Ok(result);
     }
 
     [HttpGet("{key}/genres")]
-    public async Task<ActionResult<IEnumerable<GenreResponseDto>>> GetGenresByGameKey(string key,
-        [FromServices] IGenreService genreService)
+    [ProducesResponseType(typeof(IEnumerable<GenreResponseDTO>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<IEnumerable<GenreResponseDTO>>> GetGenresByGameKey(string key)
     {
-        var genreEntities = await genreService.GetByGameKeyAsync(key);
-
-        var genreDtos = mapper.Map<IEnumerable<GenreResponseDto>>(genreEntities);
-        return Ok(genreDtos);
+        var result = await _mediator.Send(new GetGenresByGameKeyQuery(key));
+        return Ok(result);
     }
 
     [HttpGet("{key}/platforms")]
-    public async Task<ActionResult<IEnumerable<PlatformResponseDto>>> GetPlatformsByGameKey(string key,
-        [FromServices] IPlatformService platformService)
+    [ProducesResponseType(typeof(IEnumerable<PlatformResponseDTO>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<IEnumerable<PlatformResponseDTO  >>> GetPlatformsByGameKey(string key)
     {
-        var platformEntities = await platformService.GetByGameKeyAsync(key);
-
-        var platformDtos = mapper.Map<IEnumerable<PlatformResponseDto>>(platformEntities);
-        return Ok(platformDtos);
+        var result = await _mediator.Send(new GetPlatformsByGameKeyQuery(key));
+        return Ok(result);
     }
 
     [HttpPut]
-    public async Task<IActionResult> Update(GameUpdateRequestDto requestDto,
-        [FromServices] IValidator<GameUpdateRequestDto> validator)
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> Update([FromBody] UpdateGameCommand command)
     {
-        var validationResult = await validator.ValidateAsync(requestDto);
-
-        if (!validationResult.IsValid)
-        {
-            return BadRequest(validationResult.ToDictionary());
-        }
-
-        var gameEntity = mapper.Map<Game>(requestDto.Game);
-
-        await gameService.UpdateAsync(gameEntity, requestDto.Genres, requestDto.Platforms);
-
+        await _mediator.Send(command);
         return NoContent();
     }
 
     [HttpDelete("{key}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Delete(string key)
     {
-        await gameService.DeleteByKeyAsync(key);
+        await _mediator.Send(new DeleteGameCommand(key));
         return NoContent();
     }
 }

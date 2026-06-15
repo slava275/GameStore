@@ -2,13 +2,9 @@
 using GameStore.Application.Features.Platforms.Queries;
 using GameStore.Application.DTOs;
 using MediatR;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using GameStore.WebAPI.DTOs.Games;
+using GameStore.Application.Features.Games.Queries;
 
 namespace GameStore.WebAPI.Controllers;
 
@@ -47,10 +43,10 @@ public class PlatformsController : ControllerBase
     }
 
     [HttpGet("{id:guid}/games")]
-    public async Task<ActionResult<IEnumerable<GameResponseDto>>> GetGamesByPlatformId(Guid id)
+    public async Task<ActionResult<IEnumerable<GameResponseDTO>>> GetGamesByPlatformId(Guid id)
     {
-        //Todo: implement GetGamesByPlatformIdQuery and its handler
-        throw new NotImplementedException("Перенесемо цей метод, як тільки зробимо фічу Games");
+        var result = await _mediator.Send(new GetGamesByPlatformIdQuery(id));
+        return Ok(result);
     }
 
     [HttpPut]

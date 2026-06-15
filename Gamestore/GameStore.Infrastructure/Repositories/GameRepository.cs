@@ -59,6 +59,14 @@ public class GameRepository : IGameRepository
             .ToListAsync();
     }
 
+    public async Task<Game?> GetByIdWithRelationsAsync(Guid id)
+    {
+        return await context.Games
+            .Include(g => g.GameGenres)
+            .Include(g => g.GamePlatforms)
+            .FirstOrDefaultAsync(g => g.Id == id);
+    }
+
     public async Task<IEnumerable<Game>> GetByGenreIdAsync(Guid genreId)
     {
         return await context.GameGenres
