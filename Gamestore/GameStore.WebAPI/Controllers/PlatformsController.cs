@@ -1,11 +1,14 @@
-﻿using AutoMapper;
-using FluentValidation;
-using GameStore.Application.Interfaces.Services;
-using GameStore.Domain.Entities;
-using GameStore.WebAPI.DTOs.Games;
-using GameStore.WebAPI.DTOs.Platforms;
+﻿using GameStore.Application.Features.Platforms.Commands;
+using GameStore.Application.Features.Platforms.Queries;
+using GameStore.Application.DTOs;
+using MediatR;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using GameStore.WebAPI.DTOs.Games;
 
 namespace GameStore.WebAPI.Controllers;
 
@@ -14,81 +17,53 @@ namespace GameStore.WebAPI.Controllers;
 [ApiController]
 public class PlatformsController : ControllerBase
 {
-    private readonly IPlatformService platformService;
-    private readonly IMapper mapper;
+    private readonly IMediator _mediator;
 
-    public PlatformsController(IPlatformService platformService, IMapper mapper)
+    public PlatformsController(IMediator mediator)
     {
-        this.platformService = platformService;
-        this.mapper = mapper;
+        _mediator = mediator;
     }
 
     [HttpPost]
-    public async Task<IActionResult> Create(PlatformCreateRequestDto requestDto,
-        [FromServices] IValidator<PlatformCreateRequestDto> validator)
+    public async Task<IActionResult> Create([FromBody] CreatePlatformCommand command)
     {
-        var validationResult = await validator.ValidateAsync(requestDto);
+        var platformId = await _mediator.Send(command);
 
-        if (!validationResult.IsValid)
-        {
-            return BadRequest(validationResult.ToDictionary());
-        }
-
-        var platform = mapper.Map<Platform>(requestDto.Platform);
-
-        await platformService.CreateAsync(platform);
-
-        return StatusCode(StatusCodes.Status201Created);
+        return StatusCode(StatusCodes.Status201Created, new { Id = platformId });
     }
 
-    [HttpGet("{id}")]
-    public async Task<ActionResult<PlatformResponseDto>> GetById(Guid id)
+    [HttpGet("{id:guid}")]
+    public async Task<ActionResult<PlatformResponseDTO>> GetById(Guid id)
     {
-        var platformEntity = await platformService.GetByIdAsync(id);
-
-        var platformDto = mapper.Map<PlatformResponseDto>(platformEntity);
-        return Ok(platformDto);
+        var result = await _mediator.Send(new GetPlatformByIdQuery(id));
+        return Ok(result);
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<PlatformResponseDto>>> GetAll()
+    public async Task<ActionResult<IEnumerable<PlatformResponseDTO>>> GetAll()
     {
-        var platformEntities = await platformService.GetAllAsync();
-
-        var platformDtos = mapper.Map<IEnumerable<PlatformResponseDto>>(platformEntities);
-        return Ok(platformDtos);
+        var result = await _mediator.Send(new GetAllPlatformsQuery());
+        return Ok(result);
     }
 
-    [HttpGet("{id}/games")]
-    public async Task<ActionResult<IEnumerable<GameResponseDto>>> GetGamesByPlatformId(Guid id,
-        [FromServices] IGameService gameService)
+    [HttpGet("{id:guid}/games")]
+    public async Task<ActionResult<IEnumerable<GameResponseDto>>> GetGamesByPlatformId(Guid id)
     {
-        var gameEntities = await gameService.GetGamesByPlatformIdAsync(id);
-
-        var gameDtos = mapper.Map<IEnumerable<GameResponseDto>>(gameEntities);
-        return Ok(gameDtos);
+        //Todo: implement GetGamesByPlatformIdQuery and its handler
+        throw new NotImplementedException("Перенесемо цей метод, як тільки зробимо фічу Games");
     }
 
     [HttpPut]
-    public async Task<IActionResult> Update(PlatformUpdateRequestDto requestDto,
-        [FromServices] IValidator<PlatformUpdateRequestDto> validator)
+    public async Task<IActionResult> Update([FromBody] UpdatePlatformCommand command)
     {
-        var validationResult = await validator.ValidateAsync(requestDto);
-        if (!validationResult.IsValid)
-        {
-            return BadRequest(validationResult.ToDictionary());
-        }
-
-        var platform = mapper.Map<Platform>(requestDto.Platform);
-
-        await platformService.UpdateAsync(platform);
+        await _mediator.Send(command);
         return NoContent();
     }
 
-    [HttpDelete("{id}")]
+    [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id)
     {
-        await platformService.DeleteByIdAsync(id);
+        await _mediator.Send(new DeletePlatformCommand(id));
         return NoContent();
     }
 }
