@@ -1,65 +1,82 @@
 ﻿using GameStore.Application.Features.Platforms.Commands;
 using GameStore.Application.Features.Platforms.Queries;
 using GameStore.Application.DTOs;
+using GameStore.Application.Features.Games.Queries;
 using MediatR;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
-using GameStore.Application.Features.Games.Queries;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
-namespace GameStore.WebAPI.Controllers;
-
-[OutputCache]
-[Route("[controller]")]
-[ApiController]
-public class PlatformsController : ControllerBase
+namespace GameStore.WebAPI.Controllers
 {
-    private readonly IMediator _mediator;
-
-    public PlatformsController(IMediator mediator)
+    [OutputCache]
+    [Route("[controller]")]
+    [ApiController]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
+    public class PlatformsController : ControllerBase
     {
-        _mediator = mediator;
-    }
+        private readonly IMediator _mediator;
 
-    [HttpPost]
-    public async Task<IActionResult> Create([FromBody] CreatePlatformCommand command)
-    {
-        var platformId = await _mediator.Send(command);
+        public PlatformsController(IMediator mediator)
+        {
+            _mediator = mediator;
+        }
 
-        return StatusCode(StatusCodes.Status201Created, new { Id = platformId });
-    }
+        [HttpPost]
+        [ProducesResponseType(StatusCodes.Status201Created)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+        public async Task<IActionResult> Create([FromBody] CreatePlatformCommand command)
+        {
+            var platformId = await _mediator.Send(command);
+            return CreatedAtAction(nameof(GetById), new { id = platformId }, new { Id = platformId });
+        }
 
-    [HttpGet("{id:guid}")]
-    public async Task<ActionResult<PlatformResponseDTO>> GetById(Guid id)
-    {
-        var result = await _mediator.Send(new GetPlatformByIdQuery(id));
-        return Ok(result);
-    }
+        [HttpGet("{id:guid}")]
+        [ProducesResponseType(typeof(PlatformResponseDTO), StatusCodes.Status200OK)]
+        public async Task<ActionResult<PlatformResponseDTO>> GetById(Guid id)
+        {
+            var result = await _mediator.Send(new GetPlatformByIdQuery(id));
+            return Ok(result);
+        }
 
-    [HttpGet]
-    public async Task<ActionResult<IEnumerable<PlatformResponseDTO>>> GetAll()
-    {
-        var result = await _mediator.Send(new GetAllPlatformsQuery());
-        return Ok(result);
-    }
+        [HttpGet]
+        [ProducesResponseType(typeof(IEnumerable<PlatformResponseDTO>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<IEnumerable<PlatformResponseDTO>>> GetAll()
+        {
+            var result = await _mediator.Send(new GetAllPlatformsQuery());
+            return Ok(result);
+        }
 
-    [HttpGet("{id:guid}/games")]
-    public async Task<ActionResult<IEnumerable<GameResponseDTO>>> GetGamesByPlatformId(Guid id)
-    {
-        var result = await _mediator.Send(new GetGamesByPlatformIdQuery(id));
-        return Ok(result);
-    }
+        [HttpGet("{id:guid}/games")]
+        [ProducesResponseType(typeof(IEnumerable<GameResponseDTO>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<IEnumerable<GameResponseDTO>>> GetGamesByPlatformId(Guid id)
+        {
+            var result = await _mediator.Send(new GetGamesByPlatformIdQuery(id));
+            return Ok(result);
+        }
 
-    [HttpPut]
-    public async Task<IActionResult> Update([FromBody] UpdatePlatformCommand command)
-    {
-        await _mediator.Send(command);
-        return NoContent();
-    }
+        [HttpPut]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+        public async Task<IActionResult> Update([FromBody] UpdatePlatformCommand command)
+        {
+            await _mediator.Send(command);
+            return NoContent();
+        }
 
-    [HttpDelete("{id:guid}")]
-    public async Task<IActionResult> Delete(Guid id)
-    {
-        await _mediator.Send(new DeletePlatformCommand(id));
-        return NoContent();
+        [HttpDelete("{id:guid}")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+        public async Task<IActionResult> Delete(Guid id)
+        {
+            await _mediator.Send(new DeletePlatformCommand(id));
+            return NoContent();
+        }
     }
 }

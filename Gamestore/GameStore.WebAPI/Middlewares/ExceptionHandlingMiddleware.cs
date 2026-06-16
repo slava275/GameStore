@@ -40,6 +40,7 @@ public class ExceptionHandlingMiddleware
             EntityNotFoundException => StatusCodes.Status404NotFound,
             RecordAlreadyExistsException => StatusCodes.Status409Conflict,
             EntityInUseException => StatusCodes.Status409Conflict,
+            ArgumentException => StatusCodes.Status400BadRequest,
             ValidationException => StatusCodes.Status400BadRequest,
             _ => StatusCodes.Status500InternalServerError
         };
@@ -55,6 +56,7 @@ public class ExceptionHandlingMiddleware
                 RecordAlreadyExistsException => "Record already exists",
                 EntityInUseException => "Entity is in use",
                 ValidationException => "Validation error",
+                ArgumentException => "Invalid argument",
                 _ => "An unexpected error occurred"
             },
             Detail = ex is ValidationException ? "One or more validation failures have occurred." : ex.Message,
@@ -65,6 +67,7 @@ public class ExceptionHandlingMiddleware
                 RecordAlreadyExistsException => "https://tools.ietf.org/html/rfc7231#section-6.5.8",
                 EntityInUseException => "https://tools.ietf.org/html/rfc7231#section-6.5.8",
                 ValidationException => "https://tools.ietf.org/html/rfc7231#section-6.5.1",
+                ArgumentException => "https://tools.ietf.org/html/rfc7231#section-6.5.1",
                 _ => "https://tools.ietf.org/html/rfc7231#section-6.6.1"
             }
         };
