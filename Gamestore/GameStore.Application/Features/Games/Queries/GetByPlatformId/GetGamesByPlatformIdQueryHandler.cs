@@ -1,5 +1,4 @@
 ﻿using AutoMapper;
-using GameStore.Application.DTOs;
 using GameStore.Application.Interfaces.UnitOfWork;
 using MediatR;
 using System;
@@ -10,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace GameStore.Application.Features.Games.Queries.GetByPlatformId;
 
-public class GetGamesByPlatformIdQueryHandler : IRequestHandler<GetGamesByPlatformIdQuery, IEnumerable<GameResponseDTO>>
+public class GetGamesByPlatformIdQueryHandler : IRequestHandler<GetGamesByPlatformIdQuery, IEnumerable<GameResponse>>
 {
     private readonly IUnitOfWork unitOfWork;
     private readonly IMapper mapper;
@@ -19,9 +18,9 @@ public class GetGamesByPlatformIdQueryHandler : IRequestHandler<GetGamesByPlatfo
         this.unitOfWork = unitOfWork;
         this.mapper = mapper;
     }
-    public async Task<IEnumerable<GameResponseDTO>> Handle(GetGamesByPlatformIdQuery request, CancellationToken cancellationToken)
+    public async Task<IEnumerable<GameResponse>> Handle(GetGamesByPlatformIdQuery request, CancellationToken cancellationToken)
     {
         var games = await unitOfWork.GameRepository.GetByPlatformIdAsync(request.PlatformId);
-        return mapper.Map<IEnumerable<GameResponseDTO>>(games);
+        return mapper.Map<IEnumerable<GameResponse>>(games);
     }
 }

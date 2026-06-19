@@ -1,12 +1,14 @@
-﻿using GameStore.Application.DTOs;
-using GameStore.Application.Features.Games.Commands.CreateGame;
+﻿using GameStore.Application.Features.Games.Commands.CreateGame;
 using GameStore.Application.Features.Games.Commands.DeleteGame;
 using GameStore.Application.Features.Games.Commands.UpdateGame;
+using GameStore.Application.Features.Games.Queries;
 using GameStore.Application.Features.Games.Queries.DownloadFile;
 using GameStore.Application.Features.Games.Queries.GetAllGames;
 using GameStore.Application.Features.Games.Queries.GetById;
 using GameStore.Application.Features.Games.Queries.GetByKey;
+using GameStore.Application.Features.Genres.Queries;
 using GameStore.Application.Features.Genres.Queries.GetByGameKey;
+using GameStore.Application.Features.Platforms.Queries;
 using GameStore.Application.Features.Platforms.Queries.GetByGameKey;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -40,8 +42,8 @@ namespace GameStore.WebAPI.Controllers
         }
 
         [HttpGet("{key}")]
-        [ProducesResponseType(typeof(GameResponseDTO), StatusCodes.Status200OK)]
-        public async Task<ActionResult<GameResponseDTO>> GetByKey(string key)
+        [ProducesResponseType(typeof(GameResponse), StatusCodes.Status200OK)]
+        public async Task<ActionResult<GameResponse>> GetByKey(string key)
         {
             var result = await _mediator.Send(new GetGameByKeyQuery(key));
             return Ok(result);
@@ -56,32 +58,32 @@ namespace GameStore.WebAPI.Controllers
         }
 
         [HttpGet("find/{id:guid}")]
-        [ProducesResponseType(typeof(GameResponseDTO), StatusCodes.Status200OK)]
-        public async Task<ActionResult<GameResponseDTO>> GetById(Guid id)
+        [ProducesResponseType(typeof(GameResponse), StatusCodes.Status200OK)]
+        public async Task<ActionResult<GameResponse>> GetById(Guid id)
         {
             var result = await _mediator.Send(new GetGameByIdQuery(id));
             return Ok(result);
         }
 
         [HttpGet]
-        [ProducesResponseType(typeof(IEnumerable<GameResponseDTO>), StatusCodes.Status200OK)]
-        public async Task<ActionResult<IEnumerable<GameResponseDTO>>> GetAll()
+        [ProducesResponseType(typeof(IEnumerable<GameResponse>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<IEnumerable<GameResponse>>> GetAll()
         {
             var result = await _mediator.Send(new GetAllGamesQuery());
             return Ok(result);
         }
 
         [HttpGet("{key}/genres")]
-        [ProducesResponseType(typeof(IEnumerable<GenreResponseDTO>), StatusCodes.Status200OK)]
-        public async Task<ActionResult<IEnumerable<GenreResponseDTO>>> GetGenresByGameKey(string key)
+        [ProducesResponseType(typeof(IEnumerable<GenreResponse>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<IEnumerable<GenreResponse>>> GetGenresByGameKey(string key)
         {
             var result = await _mediator.Send(new GetGenresByGameKeyQuery(key));
             return Ok(result);
         }
 
         [HttpGet("{key}/platforms")]
-        [ProducesResponseType(typeof(IEnumerable<PlatformResponseDTO>), StatusCodes.Status200OK)]
-        public async Task<ActionResult<IEnumerable<PlatformResponseDTO>>> GetPlatformsByGameKey(string key)
+        [ProducesResponseType(typeof(IEnumerable<PlatformResponse>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<IEnumerable<PlatformResponse>>> GetPlatformsByGameKey(string key)
         {
             var result = await _mediator.Send(new GetPlatformsByGameKeyQuery(key));
             return Ok(result);

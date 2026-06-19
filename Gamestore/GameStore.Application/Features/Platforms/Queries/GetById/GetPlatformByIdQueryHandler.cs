@@ -1,5 +1,4 @@
 ﻿using AutoMapper;
-using GameStore.Application.DTOs;
 using GameStore.Application.Interfaces.UnitOfWork;
 using GameStore.Domain.Exceptions;
 using MediatR;
@@ -11,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace GameStore.Application.Features.Platforms.Queries.GetById;
 
-public class GetPlatformByIdQueryHandler : IRequestHandler<GetPlatformByIdQuery, PlatformResponseDTO>
+public class GetPlatformByIdQueryHandler : IRequestHandler<GetPlatformByIdQuery, PlatformResponse>
 {
     private readonly IUnitOfWork unitOfWork;
     private readonly IMapper mapper;
@@ -22,7 +21,7 @@ public class GetPlatformByIdQueryHandler : IRequestHandler<GetPlatformByIdQuery,
         this.mapper = mapper;
     }
 
-    public async Task<PlatformResponseDTO> Handle(GetPlatformByIdQuery request, CancellationToken cancellationToken)
+    public async Task<PlatformResponse> Handle(GetPlatformByIdQuery request, CancellationToken cancellationToken)
     {
         var platform = await unitOfWork.PlatformRepository.GetByIdAsync(request.Id);
 
@@ -31,6 +30,6 @@ public class GetPlatformByIdQueryHandler : IRequestHandler<GetPlatformByIdQuery,
             throw new EntityNotFoundException($"Platform with id {request.Id} not found.");
         }
 
-        return mapper.Map<PlatformResponseDTO>(platform);
+        return mapper.Map<PlatformResponse>(platform);
     }
 }

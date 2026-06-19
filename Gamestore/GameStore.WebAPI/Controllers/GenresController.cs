@@ -1,8 +1,9 @@
-﻿using GameStore.Application.DTOs;
+﻿using GameStore.Application.Features.Games.Queries;
 using GameStore.Application.Features.Games.Queries.GetByGenreId;
 using GameStore.Application.Features.Genres.Commands.CreateGenre;
 using GameStore.Application.Features.Genres.Commands.DeleteGenre;
 using GameStore.Application.Features.Genres.Commands.UpdateGenre;
+using GameStore.Application.Features.Genres.Queries;
 using GameStore.Application.Features.Genres.Queries.GetAll;
 using GameStore.Application.Features.Genres.Queries.GetById;
 using GameStore.Application.Features.Genres.Queries.GetByParentId;
@@ -38,32 +39,32 @@ namespace GameStore.WebAPI.Controllers
         }
 
         [HttpGet("{id:guid}")]
-        [ProducesResponseType(typeof(GenreResponseDTO), StatusCodes.Status200OK)]
-        public async Task<ActionResult<GenreResponseDTO>> GetById(Guid id)
+        [ProducesResponseType(typeof(GenreResponse), StatusCodes.Status200OK)]
+        public async Task<ActionResult<GenreResponse>> GetById(Guid id)
         {
             var result = await _mediator.Send(new GetGenreByIdQuery(id));
             return Ok(result);
         }
 
         [HttpGet]
-        [ProducesResponseType(typeof(IEnumerable<GenreResponseDTO>), StatusCodes.Status200OK)]
-        public async Task<ActionResult<IEnumerable<GenreResponseDTO>>> GetAll()
+        [ProducesResponseType(typeof(IEnumerable<GenreResponse>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<IEnumerable<GenreResponse>>> GetAll()
         {
             var result = await _mediator.Send(new GetAllGenresQuery());
             return Ok(result);
         }
 
         [HttpGet("{id:guid}/genres")]
-        [ProducesResponseType(typeof(IEnumerable<GenreResponseDTO>), StatusCodes.Status200OK)]
-        public async Task<ActionResult<IEnumerable<GenreResponseDTO>>> GetByParentId(Guid id)
+        [ProducesResponseType(typeof(IEnumerable<GenreResponse>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<IEnumerable<GenreResponse>>> GetByParentId(Guid id)
         {
             var result = await _mediator.Send(new GetGenresByParentIdQuery(id));
             return Ok(result);
         }
 
         [HttpGet("{id:guid}/games")]
-        [ProducesResponseType(typeof(IEnumerable<GameResponseDTO>), StatusCodes.Status200OK)]
-        public async Task<ActionResult<IEnumerable<GameResponseDTO>>> GetGamesByGenreId(Guid id)
+        [ProducesResponseType(typeof(IEnumerable<GameResponse>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<IEnumerable<GameResponse>>> GetGamesByGenreId(Guid id)
         {
             var result = await _mediator.Send(new GetGamesByGenreIdQuery(id));
             return Ok(result);

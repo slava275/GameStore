@@ -1,5 +1,4 @@
-﻿using GameStore.Application.DTOs;
-using MediatR;
+﻿using MediatR;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,4 +7,4 @@ using System.Threading.Tasks;
 
 namespace GameStore.Application.Features.Games.Queries.GetById;
 
-public record GetGameByIdQuery(Guid GameId) : IRequest<GameResponseDTO>;
+public record GetGameByIdQuery(Guid GameId) : IRequest<GameResponse>;

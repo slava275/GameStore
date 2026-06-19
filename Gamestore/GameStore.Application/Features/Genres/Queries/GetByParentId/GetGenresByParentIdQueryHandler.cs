@@ -1,5 +1,4 @@
 ﻿using AutoMapper;
-using GameStore.Application.DTOs;
 using GameStore.Application.Interfaces.UnitOfWork;
 using MediatR;
 using System;
@@ -10,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace GameStore.Application.Features.Genres.Queries.GetByParentId;
 
-public class GetGenresByParentIdQueryHandler : IRequestHandler<GetGenresByParentIdQuery, IEnumerable<GenreResponseDTO>>
+public class GetGenresByParentIdQueryHandler : IRequestHandler<GetGenresByParentIdQuery, IEnumerable<GenreResponse>>
 {
     private readonly IUnitOfWork unitOfWork;
     private readonly IMapper mapper;
@@ -21,9 +20,9 @@ public class GetGenresByParentIdQueryHandler : IRequestHandler<GetGenresByParent
         this.mapper = mapper;
     }
 
-    public async Task<IEnumerable<GenreResponseDTO>> Handle(GetGenresByParentIdQuery request, CancellationToken cancellationToken)
+    public async Task<IEnumerable<GenreResponse>> Handle(GetGenresByParentIdQuery request, CancellationToken cancellationToken)
     {
         var genres = await unitOfWork.GenreRepository.GetByParentGenreIdAsync(request.ParentId);
-        return mapper.Map<IEnumerable<GenreResponseDTO>>(genres);
+        return mapper.Map<IEnumerable<GenreResponse>>(genres);
     }
 }

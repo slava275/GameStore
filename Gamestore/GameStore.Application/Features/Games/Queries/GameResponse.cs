@@ -4,10 +4,11 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace GameStore.Application.DTOs;
+namespace GameStore.Application.Features.Games.Queries;
 
-public record GenreResponseDTO(
+public record GameResponse(
     Guid Id,
     string Name,
-    Guid? ParentGenreId = null
+    string Key,
+    string? Description
 );

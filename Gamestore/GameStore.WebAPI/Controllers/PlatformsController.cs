@@ -1,5 +1,4 @@
-﻿using GameStore.Application.DTOs;
-using MediatR;
+﻿using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
 using GameStore.Application.Features.Platforms.Commands.CreatePlatform;
@@ -8,6 +7,8 @@ using GameStore.Application.Features.Platforms.Queries.GetById;
 using GameStore.Application.Features.Platforms.Queries.GetAll;
 using GameStore.Application.Features.Games.Queries.GetByPlatformId;
 using GameStore.Application.Features.Platforms.Commands.DeletePlatform;
+using GameStore.Application.Features.Games.Queries;
+using GameStore.Application.Features.Platforms.Queries;
 
 namespace GameStore.WebAPI.Controllers
 {
@@ -36,24 +37,24 @@ namespace GameStore.WebAPI.Controllers
         }
 
         [HttpGet("{id:guid}")]
-        [ProducesResponseType(typeof(PlatformResponseDTO), StatusCodes.Status200OK)]
-        public async Task<ActionResult<PlatformResponseDTO>> GetById(Guid id)
+        [ProducesResponseType(typeof(PlatformResponse), StatusCodes.Status200OK)]
+        public async Task<ActionResult<PlatformResponse>> GetById(Guid id)
         {
             var result = await _mediator.Send(new GetPlatformByIdQuery(id));
             return Ok(result);
         }
 
         [HttpGet]
-        [ProducesResponseType(typeof(IEnumerable<PlatformResponseDTO>), StatusCodes.Status200OK)]
-        public async Task<ActionResult<IEnumerable<PlatformResponseDTO>>> GetAll()
+        [ProducesResponseType(typeof(IEnumerable<PlatformResponse>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<IEnumerable<PlatformResponse>>> GetAll()
         {
             var result = await _mediator.Send(new GetAllPlatformsQuery());
             return Ok(result);
         }
 
         [HttpGet("{id:guid}/games")]
-        [ProducesResponseType(typeof(IEnumerable<GameResponseDTO>), StatusCodes.Status200OK)]
-        public async Task<ActionResult<IEnumerable<GameResponseDTO>>> GetGamesByPlatformId(Guid id)
+        [ProducesResponseType(typeof(IEnumerable<GameResponse>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<IEnumerable<GameResponse>>> GetGamesByPlatformId(Guid id)
         {
             var result = await _mediator.Send(new GetGamesByPlatformIdQuery(id));
             return Ok(result);

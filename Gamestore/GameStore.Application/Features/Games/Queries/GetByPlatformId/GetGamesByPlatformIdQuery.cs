@@ -1,6 +1,5 @@
-﻿using GameStore.Application.DTOs;
-using MediatR;
+﻿using MediatR;
 
 namespace GameStore.Application.Features.Games.Queries.GetByPlatformId;
 
-public record GetGamesByPlatformIdQuery(Guid PlatformId) : IRequest<IEnumerable<GameResponseDTO>>;
+public record GetGamesByPlatformIdQuery(Guid PlatformId) : IRequest<IEnumerable<GameResponse>>;

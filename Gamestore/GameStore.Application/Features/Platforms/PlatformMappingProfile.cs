@@ -1,6 +1,6 @@
 ﻿using AutoMapper;
-using GameStore.Application.DTOs;
 using GameStore.Application.Features.Platforms.Commands.CreatePlatform;
+using GameStore.Application.Features.Platforms.Queries;
 using GameStore.Domain.Entities;
 using System;
 using System.Collections.Generic;
@@ -14,7 +14,7 @@ public class PlatformMappingProfile : Profile
 {
     public PlatformMappingProfile()
     {
-        CreateMap<Platform, PlatformResponseDTO>();
+        CreateMap<Platform, PlatformResponse>();
 
         CreateMap<PlatformCreateFields, Platform>()
             .ForMember(dest => dest.Id, opt => opt.MapFrom(src => Guid.NewGuid()));

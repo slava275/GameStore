@@ -1,5 +1,4 @@
 ﻿using AutoMapper;
-using GameStore.Application.DTOs;
 using GameStore.Application.Interfaces.UnitOfWork;
 using GameStore.Domain.Exceptions;
 using MediatR;
@@ -11,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace GameStore.Application.Features.Games.Queries.GetByKey;
 
-public class GetGameByKeyQueryHandler : IRequestHandler<GetGameByKeyQuery, GameResponseDTO>
+public class GetGameByKeyQueryHandler : IRequestHandler<GetGameByKeyQuery, GameResponse>
 {
     private readonly IUnitOfWork unitOfWork;
     private readonly IMapper mapper;
@@ -22,7 +21,7 @@ public class GetGameByKeyQueryHandler : IRequestHandler<GetGameByKeyQuery, GameR
         this.mapper = mapper;
     }
 
-    public async Task<GameResponseDTO> Handle(GetGameByKeyQuery request, CancellationToken cancellationToken)
+    public async Task<GameResponse> Handle(GetGameByKeyQuery request, CancellationToken cancellationToken)
     {
         var game = await unitOfWork.GameRepository.GetByKeyAsync(request.GameKey);
 
@@ -31,6 +30,6 @@ public class GetGameByKeyQueryHandler : IRequestHandler<GetGameByKeyQuery, GameR
             throw new EntityNotFoundException($"Game with key '{request.GameKey}' not found.");
         }
 
-        return mapper.Map<GameResponseDTO>(game);
+        return mapper.Map<GameResponse>(game);
     }
 }

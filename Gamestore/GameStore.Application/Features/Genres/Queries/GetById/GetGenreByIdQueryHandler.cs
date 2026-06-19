@@ -1,5 +1,4 @@
 ﻿using AutoMapper;
-using GameStore.Application.DTOs;
 using GameStore.Application.Interfaces.UnitOfWork;
 using GameStore.Domain.Exceptions;
 using MediatR;
@@ -11,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace GameStore.Application.Features.Genres.Queries.GetById;
 
-public class GetGenreByIdQueryHandler : IRequestHandler<GetGenreByIdQuery, GenreResponseDTO>
+public class GetGenreByIdQueryHandler : IRequestHandler<GetGenreByIdQuery, GenreResponse>
 {
     private readonly IUnitOfWork unitOfWork;
     private readonly IMapper mapper;
@@ -22,7 +21,7 @@ public class GetGenreByIdQueryHandler : IRequestHandler<GetGenreByIdQuery, Genre
         this.mapper = mapper;
     }
 
-    public async Task<GenreResponseDTO> Handle(GetGenreByIdQuery request, CancellationToken cancellationToken)
+    public async Task<GenreResponse> Handle(GetGenreByIdQuery request, CancellationToken cancellationToken)
     {
         var genre = await unitOfWork.GenreRepository.GetByIdAsync(request.Id);
 
@@ -31,6 +30,6 @@ public class GetGenreByIdQueryHandler : IRequestHandler<GetGenreByIdQuery, Genre
             throw new EntityNotFoundException($"Genre with id {request.Id} not found.");
         }
 
-        return mapper.Map<GenreResponseDTO>(genre);
+        return mapper.Map<GenreResponse>(genre);
     }
 }

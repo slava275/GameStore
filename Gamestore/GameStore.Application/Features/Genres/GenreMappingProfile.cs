@@ -1,6 +1,6 @@
 ﻿using AutoMapper;
-using GameStore.Application.DTOs;
 using GameStore.Application.Features.Genres.Commands.CreateGenre;
+using GameStore.Application.Features.Genres.Queries;
 using GameStore.Domain.Entities;
 using System;
 using System.Collections.Generic;
@@ -14,7 +14,7 @@ public class GenreMappingProfile : Profile
 {
     public GenreMappingProfile()
     {
-        CreateMap<Genre, GenreResponseDTO>();
+        CreateMap<Genre, GenreResponse>();
 
         CreateMap<GenreCreateFields, Genre>()
             .ForMember(dest => dest.Id, opt => opt.MapFrom(src => Guid.NewGuid()));
