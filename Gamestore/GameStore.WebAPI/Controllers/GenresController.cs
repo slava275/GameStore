@@ -1,14 +1,14 @@
 ﻿using GameStore.Application.DTOs;
-using GameStore.Application.Features.Games.Queries;
-using GameStore.Application.Features.Genres.Commands;
-using GameStore.Application.Features.Genres.Queries;
+using GameStore.Application.Features.Games.Queries.GetByGenreId;
+using GameStore.Application.Features.Genres.Commands.CreateGenre;
+using GameStore.Application.Features.Genres.Commands.DeleteGenre;
+using GameStore.Application.Features.Genres.Commands.UpdateGenre;
+using GameStore.Application.Features.Genres.Queries.GetAll;
+using GameStore.Application.Features.Genres.Queries.GetById;
+using GameStore.Application.Features.Genres.Queries.GetByParentId;
 using MediatR;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 
 namespace GameStore.WebAPI.Controllers
 {

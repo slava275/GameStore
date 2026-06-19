@@ -1,14 +1,13 @@
-﻿using GameStore.Application.Features.Platforms.Commands;
-using GameStore.Application.Features.Platforms.Queries;
-using GameStore.Application.DTOs;
-using GameStore.Application.Features.Games.Queries;
+﻿using GameStore.Application.DTOs;
 using MediatR;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
+using GameStore.Application.Features.Platforms.Commands.CreatePlatform;
+using GameStore.Application.Features.Platforms.Commands.UpdatePlatform;
+using GameStore.Application.Features.Platforms.Queries.GetById;
+using GameStore.Application.Features.Platforms.Queries.GetAll;
+using GameStore.Application.Features.Games.Queries.GetByPlatformId;
+using GameStore.Application.Features.Platforms.Commands.DeletePlatform;
 
 namespace GameStore.WebAPI.Controllers
 {
