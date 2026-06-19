@@ -6,7 +6,7 @@ using System.Text;
 using System.Threading.Tasks;
 using GameStore.Domain.Entities;
 using GameStore.Infrastructure.Extensions;
-using GameStore.Infrastructure.Configurations;
+using System.Reflection;
 
 namespace GameStore.Infrastructure.Context;
 
@@ -24,11 +24,7 @@ public class GameStoreDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
 
-        modelBuilder.ApplyConfiguration(new GameEntityConfiguration());
-        modelBuilder.ApplyConfiguration(new GamePlatformEntityConfiguration());
-        modelBuilder.ApplyConfiguration(new GameGenreEntityConfiguration());
-        modelBuilder.ApplyConfiguration(new GenreEntityConfiguration());
-        modelBuilder.ApplyConfiguration(new PlatformEntityConfiguration());
+        modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
 
         modelBuilder.SeedData();
     }
