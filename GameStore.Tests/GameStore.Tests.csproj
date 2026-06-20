@@ -1,0 +1,54 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="10.0.1">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="coverlet.msbuild" Version="10.0.1">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
+    <PackageReference Include="Moq" Version="4.20.72" />
+    <PackageReference Include="xunit" Version="2.5.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.5.3" />
+  </ItemGroup>
+
+    <PropertyGroup>
+	    <CollectCoverage>true</CollectCoverage>
+	    <CoverletOutput>../artifacts/test_results/</CoverletOutput>
+	    <CoverletOutputFormat>cobertura</CoverletOutputFormat>
+	    <Include>[GameStore.*]*</Include>
+	    <ExcludeByFile>**/Migrations/*.cs,**/Program.cs</ExcludeByFile>
+    </PropertyGroup>
+
+    <Target Name="GenerateHtmlCoverageReport" AfterTargets="GenerateCoverageResultAfterTest">
+	    <Exec Command="reportgenerator -reports:../artifacts/test_results/coverage.cobertura.xml -targetdir:../artifacts/test_results/Html -reporttypes:Html_Dark" />
+    </Target>
+
+	<ItemGroup>
+    <ProjectReference Include="..\Gamestore\GameStore.Application\GameStore.Application.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Features\Games\Commands\" />
+    <Folder Include="Features\Games\Queries\" />
+    <Folder Include="Features\Genres\Commands\" />
+    <Folder Include="Features\Genres\Queries\" />
+  </ItemGroup>
+
+</Project>
