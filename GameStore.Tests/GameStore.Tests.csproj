@@ -47,8 +47,6 @@
   <ItemGroup>
     <Folder Include="Features\Games\Commands\" />
     <Folder Include="Features\Games\Queries\" />
-    <Folder Include="Features\Genres\Commands\" />
-    <Folder Include="Features\Genres\Queries\" />
   </ItemGroup>
 
 </Project>
