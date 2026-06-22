@@ -4,7 +4,8 @@ using GameStore.Application.Features.Genres.Commands.CreateGenre;
 using GameStore.Application.Features.Genres.Queries;
 using GameStore.Domain.Entities;
 using Microsoft.Extensions.Logging.Abstractions;
-namespace GameStore.UnitTests.Features.Genres;
+
+namespace GameStore.Tests.Features.Genres;
 
 public class GenreMappingProfileTests
 {

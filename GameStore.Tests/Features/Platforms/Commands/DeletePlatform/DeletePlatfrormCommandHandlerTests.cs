@@ -4,7 +4,7 @@ using GameStore.Domain.Entities;
 using GameStore.Domain.Exceptions;
 using Moq;
 
-namespace GameStore.Tests.Features.Platforms.Commands;
+namespace GameStore.Tests.Features.Platforms.Commands.DeletePlatform;
 
 public class DeletePlatformCommandHandlerTests
 {

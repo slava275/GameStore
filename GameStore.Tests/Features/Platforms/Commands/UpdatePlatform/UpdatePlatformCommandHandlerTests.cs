@@ -1,11 +1,10 @@
-﻿using AutoMapper;
-using GameStore.Application.Features.Platforms.Commands.UpdatePlatform;
+﻿using GameStore.Application.Features.Platforms.Commands.UpdatePlatform;
 using GameStore.Application.Interfaces.UnitOfWork;
 using GameStore.Domain.Entities;
 using GameStore.Domain.Exceptions;
 using Moq;
 
-namespace GameStore.Tests.Features.Platforms.Commands;
+namespace GameStore.Tests.Features.Platforms.Commands.UpdatePlatform;
 
 public class UpdatePlatformCommandHandlerTests
 {

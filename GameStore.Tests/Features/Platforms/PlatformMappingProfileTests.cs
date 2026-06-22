@@ -4,10 +4,8 @@ using GameStore.Application.Features.Platforms.Commands.CreatePlatform;
 using GameStore.Application.Features.Platforms.Queries;
 using GameStore.Domain.Entities;
 using Microsoft.Extensions.Logging.Abstractions;
-using System;
-using Xunit;
 
-namespace GameStore.UnitTests.Features.Platforms;
+namespace GameStore.Tests.Features.Platforms;
 
 public class PlatformMappingProfileTests
 {

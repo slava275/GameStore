@@ -5,7 +5,7 @@ using GameStore.Domain.Entities;
 using GameStore.Domain.Exceptions;
 using Moq;
 
-namespace GameStore.Tests.Features.Genres.Commands;
+namespace GameStore.Tests.Features.Genres.Commands.UpdateGenre;
 
 public class UpdateGenreCommandHandlerTests
 {
