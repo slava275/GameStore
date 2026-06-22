@@ -4,7 +4,7 @@ using GameStore.Domain.Entities;
 using GameStore.Domain.Exceptions;
 using Moq;
 
-namespace GameStore.Tests.Features.Games.Commands;
+namespace GameStore.Tests.Features.Games.Commands.DeleteGame;
 
 public class DeleteGameCommandHandlerTests
 {

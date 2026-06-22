@@ -4,7 +4,7 @@ using GameStore.Application.Interfaces.UnitOfWork;
 using GameStore.Domain.Entities;
 using Moq;
 
-namespace GameStore.Tests.Features.Games.Commands;
+namespace GameStore.Tests.Features.Games.Commands.CreateGame;
 
 public class CreateGameCommandHandlerTests
 {
