@@ -1,0 +1,65 @@
+﻿using GameStore.Application.Interfaces.Repositories;
+using GameStore.Domain.Entities;
+using GameStore.Domain.Exceptions;
+using GameStore.Infrastructure.Context;
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace GameStore.Infrastructure.Repositories;
+
+public class PlatformRepository : IPlatformRepository
+{
+    private readonly GameStoreDbContext context;
+
+    public PlatformRepository(GameStoreDbContext context)
+    {
+        this.context = context;
+    }
+
+    public async Task AddAsync(Platform entity)
+    {
+        await context.Platforms.AddAsync(entity);
+    }
+
+    public void Delete(Platform entity)
+    {
+        context.Platforms.Remove(entity);
+    }
+
+    public async Task<IEnumerable<Platform>> GetAllAsync()
+    {
+        return await context.Platforms
+            .AsNoTracking()
+            .ToListAsync();
+    }
+
+    public async Task<Platform?> GetByIdAsync(Guid id)
+    {
+        Platform? platform = await context.Platforms.FirstOrDefaultAsync(p => p.Id == id);
+
+        return platform;
+    }
+
+    public async Task<IEnumerable<Platform>> GetByGameKeyAsync(string gameKey)
+    {
+        return await context.Games
+            .AsNoTracking()
+            .Where(g => g.Key == gameKey)
+            .SelectMany(g => g.GamePlatforms.Select(gp => gp.Platform))
+            .ToListAsync();
+    }
+
+    public void Update(Platform entity)
+    {
+        context.Platforms.Update(entity);
+    }
+
+    public async Task<Platform?> GetByTypeAsync(string type)
+    {
+        return await context.Platforms.FirstOrDefaultAsync(p => p.Type == type);
+    }
+}
