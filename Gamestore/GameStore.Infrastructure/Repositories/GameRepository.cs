@@ -90,4 +90,9 @@ public class GameRepository : IGameRepository
     {
         context.Games.Update(entity);
     }
+
+    public async Task<int> GetTotalGamesCountAsync()
+    {
+        return await context.Games.CountAsync();
+    }
 }
