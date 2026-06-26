@@ -1,0 +1,35 @@
+﻿using AutoMapper;
+using GameStore.Application.Interfaces.UnitOfWork;
+using GameStore.Domain.Exceptions;
+using MediatR;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace GameStore.Application.Features.Games.Queries.GetById;
+
+public class GetGameByIdQueryHandler : IRequestHandler<GetGameByIdQuery, GameResponse>
+{
+    private readonly IUnitOfWork unitOfWork;
+    private readonly IMapper mapper;
+
+    public GetGameByIdQueryHandler(IUnitOfWork unitOfWork, IMapper mapper)
+    {
+        this.unitOfWork = unitOfWork;
+        this.mapper = mapper;
+    }
+
+    public async Task<GameResponse> Handle(GetGameByIdQuery request, CancellationToken cancellationToken)
+    {
+        var game = await unitOfWork.GameRepository.GetByIdAsync(request.GameId);
+
+        if (game == null)
+        {
+            throw new EntityNotFoundException($"Game with ID '{request.GameId}' not found.");
+        }
+
+        return mapper.Map<GameResponse>(game);
+    }
+}
