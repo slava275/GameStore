@@ -27,6 +27,5 @@ public class GenreCreateFieldsValidator : AbstractValidator<GenreCreateFields>
         RuleFor(x => x.Name)
             .NotEmpty().WithMessage("Genre name is required.")
             .MaximumLength(100).WithMessage("Genre name cannot exceed 100 characters.");
-
     }
 }
